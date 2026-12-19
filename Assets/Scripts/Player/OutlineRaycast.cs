@@ -1,52 +1,38 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+// Prende el outline del objeto al que apunta el jugador.
+// Ya no tira su propio rayo: usa el objetivo que decide PlayerInput.Detectar,
+// asi el outline y el texto ("TOMAR", "TALAR"...) siempre van juntos.
 public class OutlineRaycast : MonoBehaviour
 {
-    public Camera camara;
-    public float distancia = 4f;
-    public LayerMask capasDetectables;
-
     private Outline outlineActual;
 
-    void Start()
+    // LateUpdate: corre despues de que PlayerInput eligio el objetivo en este frame
+    void LateUpdate()
     {
-        if (camara == null)
-            camara = Camera.main;
+        Outline nuevoOutline = PlayerInput.OutlineObjetivo;
+
+        if (nuevoOutline == outlineActual)
+            return;
+
+        ApagarOutline();
+
+        outlineActual = nuevoOutline;
+
+        if (outlineActual != null)
+            outlineActual.enabled = true;
     }
 
-    void Update()
+    void OnDisable()
     {
-        Ray ray = camara.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        RaycastHit hit;
-
-        if (Physics.Raycast(ray, out hit, distancia, capasDetectables))
-        {
-            Outline nuevoOutline = hit.collider.GetComponentInParent<Outline>();
-
-            if (nuevoOutline != outlineActual)
-            {
-                ApagarOutline();
-
-                outlineActual = nuevoOutline;
-
-                if (outlineActual != null)
-                    outlineActual.enabled = true;
-            }
-        }
-        else
-        {
-            ApagarOutline();
-        }
+        ApagarOutline();
     }
 
     void ApagarOutline()
     {
         if (outlineActual != null)
-        {
             outlineActual.enabled = false;
-            outlineActual = null;
-        }
+
+        outlineActual = null;
     }
 }

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using TMPro;
 
 public class PlayerInput : MonoBehaviour
@@ -44,16 +44,18 @@ public class PlayerInput : MonoBehaviour
     void OnDisable()
     {
         MirandoInteractuable = false;
+        OutlineObjetivo = null;
     }
 
     void Update()
     {
-        // En pausa o en la pantalla final el jugador no responde
-        if (MenuPausa.InputBloqueado)
+        // En pausa, en la pantalla final o con la mochila abierta el jugador no responde:
+        // se apagan juntos el texto y el outline para que no queden colgados
+        if (MenuPausa.InputBloqueado || MochilaUI.MochilaAbiertaGlobal)
+        {
+            MostrarObjetivo("", false, null);
             return;
-
-        if (MochilaUI.MochilaAbiertaGlobal)
-            return;
+        }
 
         Detectar();
 
@@ -82,147 +84,203 @@ public class PlayerInput : MonoBehaviour
             UsarHerramienta();
     }
 
-    void Detectar()  //coloco los objetos interactuables, medio logico el comentario pero me sirve p futuro. 
+    // ---------- DETECCION DEL OBJETIVO ----------
+    // Un solo rayo decide a que apunta el jugador. De ese mismo resultado salen
+    // el texto ("TOMAR", "TALAR"...), el outline, la E y el click.
+    // Antes el outline (OutlineRaycast) tiraba su propio rayo con otras reglas,
+    // y por eso a veces habia outline sin texto en objetos del piso.
+
+    // Objeto con outline al que apunta el jugador (lo prende OutlineRaycast)
+    public static Outline OutlineObjetivo { get; private set; }
+
+    [Header("Deteccion")]
+    [Tooltip("Si el rayo toca el terreno y justo detras (a esta distancia) hay un objeto, se toma el objeto. Sirve para ramas, latas o botellas medio enterradas.")]
+    public float toleranciaSuelo = 0.35f;
+
+    static readonly RaycastHit[] hitsBuffer = new RaycastHit[16];
+    int capaSuelo = -1;
+
+    // Devuelve el primer collider "real" que mira el jugador:
+    // - ignora sus propios colliders
+    // - ignora triggers que no son interactuables (zonas de la puerta, radio, casa...)
+    // - si lo primero es el terreno y hay un objeto interactuable pegado detras, devuelve el objeto
+    bool RaycastObjetivo(out RaycastHit resultado)
     {
-        MirandoInteractuable = false;
+        resultado = new RaycastHit();
 
-        if (interactuarTexto == null) return;
+        Camera cam = Camera.main;
+        if (cam == null)
+            return false;
 
-        Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
-        if (Physics.Raycast(ray, out hit, rango))
+        int cantidad = Physics.RaycastNonAlloc(ray, hitsBuffer, rango, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+        if (cantidad == 0)
+            return false;
+
+        System.Array.Sort(hitsBuffer, 0, cantidad, Comparer.Instancia);
+
+        for (int i = 0; i < cantidad; i++)
         {
-            Recolectable r = hit.collider.GetComponentInParent<Recolectable>();
-            if (r != null)
+            Collider col = hitsBuffer[i].collider;
+
+            if (col == null || col.transform.IsChildOf(transform))
+                continue;
+
+            bool interactuable = EsInteractuable(col);
+
+            if (col.isTrigger && !interactuable)
+                continue;
+
+            if (interactuable)
             {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "RECOLECTAR";
-                return;
+                resultado = hitsBuffer[i];
+                return true;
             }
 
-            Tree arbol = hit.collider.GetComponentInParent<Tree>();
-            if (arbol != null)
+            // Collider solido que no es interactuable: tapa todo lo que hay detras,
+            // salvo que sea el suelo y el objeto este practicamente pegado
+            if (EsSuelo(col))
             {
-                interactuarTexto.gameObject.SetActive(true);
-                interactuarTexto.text = "TALAR";
-                return;
-            }
-
-            RockNode roca = hit.collider.GetComponentInParent<RockNode>();
-            if (roca != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                interactuarTexto.text = "PICAR";
-                return;
-            }
-
-            UnlockObstacle obstaculo = hit.collider.GetComponentInParent<UnlockObstacle>();
-            if (obstaculo != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                interactuarTexto.text = "ROMPER";
-                return;
-            }
-
-            FoodItem comida = hit.collider.GetComponentInParent<FoodItem>();
-            if (comida != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "TOMAR";
-                return;
-            }
-
-            BotellaAguaItem botella = hit.collider.GetComponentInParent<BotellaAguaItem>();
-            if (botella != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "TOMAR";
-                return;
-            }
-
-            WaterSource agua = hit.collider.GetComponentInParent<WaterSource>();
-            if (agua != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "BEBER";
-                return;
-            }
-
-            NotaInteraccion nota = hit.collider.GetComponentInParent<NotaInteraccion>();
-            if (nota != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "LEER";
-                return;
-            }
-
-            GeneradorInteraccion generador = hit.collider.GetComponentInParent<GeneradorInteraccion>();
-            if (generador != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "REVISAR";
-                return;
-            }
-
-            PanelElectricoInteraccion panel = hit.collider.GetComponentInParent<PanelElectricoInteraccion>();
-            if (panel != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "REVISAR";
-                return;
-            }
-
-            BidonInteraccion bidon = hit.collider.GetComponentInParent<BidonInteraccion>();
-            if (bidon != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "TOMAR";
-                return;
-            }
-
-            CamionetaInteraccion camioneta = hit.collider.GetComponentInParent<CamionetaInteraccion>();
-            if (camioneta != null)
-            {
-                string texto = camioneta.GetTexto();
-
-                if (texto != "")
+                for (int j = i + 1; j < cantidad; j++)
                 {
-                    interactuarTexto.gameObject.SetActive(true);
-                    MirandoInteractuable = true;
-                    interactuarTexto.text = "REVISAR";
-                    return;
+                    if (hitsBuffer[j].distance - hitsBuffer[i].distance > toleranciaSuelo)
+                        break;
+
+                    Collider detras = hitsBuffer[j].collider;
+                    if (detras != null && EsInteractuable(detras))
+                    {
+                        resultado = hitsBuffer[j];
+                        return true;
+                    }
                 }
             }
-            //MIMIR
-            DormirInteraccion cama = hit.collider.GetComponentInParent<DormirInteraccion>();
-            if (cama != null)
-            {
-                interactuarTexto.gameObject.SetActive(true);
-                MirandoInteractuable = true;
-                interactuarTexto.text = "DORMIR";
-                return;
-            }
 
-
+            resultado = hitsBuffer[i];
+            return true;
         }
 
-        interactuarTexto.gameObject.SetActive(false);
+        return false;
+    }
+
+    class Comparer : System.Collections.Generic.IComparer<RaycastHit>
+    {
+        public static readonly Comparer Instancia = new Comparer();
+        public int Compare(RaycastHit a, RaycastHit b) { return a.distance.CompareTo(b.distance); }
+    }
+
+    bool EsSuelo(Collider col)
+    {
+        if (col is TerrainCollider)
+            return true;
+
+        if (capaSuelo == -1)
+            capaSuelo = LayerMask.NameToLayer("Ground");
+
+        return capaSuelo >= 0 && col.gameObject.layer == capaSuelo;
+    }
+
+    // Todo lo que el jugador puede usar con E o con click, mas lo que tiene outline
+    // (puerta, radio, mesa... que se usan por trigger pero se resaltan igual)
+    static bool EsInteractuable(Collider col)
+    {
+        return EsObjetivoDeJugador(col) || col.GetComponentInParent<Outline>() != null;
+    }
+
+    static bool EsObjetivoDeJugador(Collider col)
+    {
+        return col.GetComponentInParent<Recolectable>() != null ||
+               col.GetComponentInParent<Tree>() != null ||
+               col.GetComponentInParent<RockNode>() != null ||
+               col.GetComponentInParent<UnlockObstacle>() != null ||
+               col.GetComponentInParent<FoodItem>() != null ||
+               col.GetComponentInParent<BotellaAguaItem>() != null ||
+               col.GetComponentInParent<WaterSource>() != null ||
+               col.GetComponentInParent<NotaInteraccion>() != null ||
+               col.GetComponentInParent<GeneradorInteraccion>() != null ||
+               col.GetComponentInParent<PanelElectricoInteraccion>() != null ||
+               col.GetComponentInParent<BidonInteraccion>() != null ||
+               col.GetComponentInParent<CamionetaInteraccion>() != null ||
+               col.GetComponentInParent<DormirInteraccion>() != null ||
+               col.GetComponentInParent<Animal>() != null;
+    }
+
+    // Texto que se muestra para el objetivo ("" si no hay que mostrar nada).
+    // conE = true si se usa con la tecla E (false para talar/picar/romper, que van con click)
+    static string TextoDelObjetivo(Collider col, out bool conE)
+    {
+        conE = true;
+
+        if (col.GetComponentInParent<Recolectable>() != null) return "RECOLECTAR";
+
+        conE = false;
+        if (col.GetComponentInParent<Tree>() != null) return "TALAR";
+        if (col.GetComponentInParent<RockNode>() != null) return "PICAR";
+        if (col.GetComponentInParent<UnlockObstacle>() != null) return "ROMPER";
+
+        conE = true;
+        if (col.GetComponentInParent<FoodItem>() != null) return "TOMAR";
+        if (col.GetComponentInParent<BotellaAguaItem>() != null) return "TOMAR";
+        if (col.GetComponentInParent<WaterSource>() != null) return "BEBER";
+        if (col.GetComponentInParent<NotaInteraccion>() != null) return "LEER";
+        if (col.GetComponentInParent<GeneradorInteraccion>() != null) return "REVISAR";
+        if (col.GetComponentInParent<PanelElectricoInteraccion>() != null) return "REVISAR";
+        if (col.GetComponentInParent<BidonInteraccion>() != null) return "TOMAR";
+
+        CamionetaInteraccion camioneta = col.GetComponentInParent<CamionetaInteraccion>();
+        if (camioneta != null)
+            return camioneta.GetTexto() != "" ? "REVISAR" : "";
+
+        //MIMIR
+        if (col.GetComponentInParent<DormirInteraccion>() != null) return "DORMIR";
+
+        conE = false;
+        return "";
+    }
+
+    void Detectar()  //coloco los objetos interactuables, medio logico el comentario pero me sirve p futuro.
+    {
+        string texto = "";
+        bool conE = false;
+        Outline outline = null;
+
+        if (RaycastObjetivo(out hit))
+        {
+            texto = TextoDelObjetivo(hit.collider, out conE);
+
+            Outline o = hit.collider.GetComponentInParent<Outline>();
+
+            // El outline va siempre junto con el texto. Excepcion: objetos que se usan
+            // por trigger (puerta, radio, mesa...) muestran su propio cartel, asi que se
+            // resaltan aunque el texto del centro no aparezca.
+            if (o != null && (texto != "" || !EsObjetivoDeJugador(hit.collider)))
+                outline = o;
+        }
+
+        MostrarObjetivo(texto, conE && texto != "", outline);
+    }
+
+    void MostrarObjetivo(string texto, bool conE, Outline outline)
+    {
+        MirandoInteractuable = conE;
+        OutlineObjetivo = outline;
+
+        if (interactuarTexto == null)
+            return;
+
+        bool mostrar = texto != "";
+        if (interactuarTexto.gameObject.activeSelf != mostrar)
+            interactuarTexto.gameObject.SetActive(mostrar);
+
+        if (mostrar)
+            interactuarTexto.text = texto;
     }
 
     void Interactuar() //coloco los objetos interactuables, medio logico el comentario pero me sirve p futuro.
     {
         Debug.Log("APRETE E");
-        Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-
-        if (Physics.Raycast(ray, out hit, rango))
+        // Mismo rayo que Detectar: lo que tiene texto y outline es lo que se usa
+        if (RaycastObjetivo(out hit))
         {
             Recolectable r = hit.collider.GetComponentInParent<Recolectable>();
             if (r != null)
@@ -322,9 +380,8 @@ public class PlayerInput : MonoBehaviour
 
 
 
-        Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-
-        if (Physics.Raycast(ray, out hit, rango))
+        // Mismo rayo que Detectar: lo que tiene texto y outline es lo que se usa
+        if (RaycastObjetivo(out hit))
         {
             
 
