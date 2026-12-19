@@ -101,30 +101,36 @@ public class HotbarUI : MonoBehaviour
 
     void ActualizarObjetoEnMano()
     {
-        for (int i = 0; i < itemsHotbar.Length; i++)
+        // Cual es el objeto que tiene que quedar en la mano (null si ninguno)
+        GameObject enMano = null;
+
+        if (selectedSlot >= 0 && selectedSlot < hotbarItems.Length && hotbarItems[selectedSlot].HasValue)
         {
-            if (itemsHotbar[i].objetoEnMano != null)
-                itemsHotbar[i].objetoEnMano.SetActive(false);
-        }
+            MochilaUI.ItemID itemSeleccionado = hotbarItems[selectedSlot].Value;
 
-        if (selectedSlot < 0 || selectedSlot >= hotbarItems.Length)
-            return;
-
-        if (!hotbarItems[selectedSlot].HasValue)
-            return;
-
-        MochilaUI.ItemID itemSeleccionado = hotbarItems[selectedSlot].Value;
-
-        for (int i = 0; i < itemsHotbar.Length; i++)
-        {
-            if (itemsHotbar[i].itemID == itemSeleccionado)
+            for (int i = 0; i < itemsHotbar.Length; i++)
             {
-                if (itemsHotbar[i].objetoEnMano != null)
-                    itemsHotbar[i].objetoEnMano.SetActive(true);
-
-                return;
+                if (itemsHotbar[i].itemID == itemSeleccionado)
+                {
+                    enMano = itemsHotbar[i].objetoEnMano;
+                    break;
+                }
             }
         }
+
+        // Solo se apagan los demas: la herramienta que ya estaba en la mano NO se apaga y
+        // se vuelve a prender (antes pasaba cada vez que se actualizaba la mochila, por
+        // ejemplo al romper un arbol, y cortaba la animacion del golpe a la mitad)
+        for (int i = 0; i < itemsHotbar.Length; i++)
+        {
+            GameObject objeto = itemsHotbar[i].objetoEnMano;
+
+            if (objeto != null && objeto != enMano && objeto.activeSelf)
+                objeto.SetActive(false);
+        }
+
+        if (enMano != null && !enMano.activeSelf)
+            enMano.SetActive(true);
     }
 
     public int GetSelectedSlot()

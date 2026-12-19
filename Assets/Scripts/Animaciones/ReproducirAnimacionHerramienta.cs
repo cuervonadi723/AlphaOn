@@ -20,9 +20,16 @@ public class ReproducirAnimacionHerramienta : MonoBehaviour, IAnimacionGolpe
     public AudioSource audioSource;
     public AudioClip sonidoSwing;
 
+    // Pose de reposo (la que tiene la herramienta en la mano antes de cualquier golpe)
+    private Vector3 posicionReposo;
+    private Quaternion rotacionReposo;
+
     void Awake()
     {
         animator = GetComponent<Animator>();
+
+        posicionReposo = transform.localPosition;
+        rotacionReposo = transform.localRotation;
     }
 
     void OnEnable()
@@ -33,6 +40,12 @@ public class ReproducirAnimacionHerramienta : MonoBehaviour, IAnimacionGolpe
     void OnDisable()
     {
         HerramientaEnMano.Quitar(this);
+
+        // Si se apaga a mitad de un golpe, vuelve a la pose de reposo. Si no, al prenderse
+        // de nuevo el Animator toma la pose del golpe como "normal" (el estado Idle no mueve
+        // nada) y la herramienta queda trabada en el aire hasta el proximo click.
+        transform.localPosition = posicionReposo;
+        transform.localRotation = rotacionReposo;
 
         // Si se guarda la herramienta a mitad de un golpe lento, no queda el Animator lento
         if (animator != null)
