@@ -29,6 +29,11 @@ public class ButtonHoverSound : MonoBehaviour, IPointerEnterHandler, IPointerExi
     {
         escalaInicial = transform.localScale;
 
+        // Los sonidos de botones son de la interfaz: tienen que sonar
+        // aunque el juego este en pausa (AudioListener.pause)
+        if (audioSource != null)
+            audioSource.ignoreListenerPause = true;
+
         if (brillo != null)
         {
             Color c = brillo.color;

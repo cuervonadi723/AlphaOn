@@ -50,6 +50,12 @@ public static class AjustesGuardados
 
     static void AlCargarEscena(Scene escena, LoadSceneMode modo)
     {
+        // AudioListener.pause tambien es global: si se cambio de escena con el juego
+        // en pausa (por ejemplo, "Salir al menu"), el audio de la escena nueva no
+        // tiene que arrancar pausado
+        if (modo == LoadSceneMode.Single)
+            AudioListener.pause = false;
+
         // En el menu, AudioSettings y OpcionesBrillo ya manejan todo por su cuenta
         bool esMenu =
             Object.FindObjectOfType<AudioSettings>(true) != null ||

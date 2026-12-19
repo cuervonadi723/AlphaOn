@@ -40,6 +40,7 @@ public class MenuPausa : MonoBehaviour
         JuegoTerminado = false;
 
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         panelPausa.SetActive(false);
 
         ControlCursor.Reiniciar();
@@ -89,6 +90,11 @@ public class MenuPausa : MonoBehaviour
         JuegoPausado = true;
         panelPausa.SetActive(true);
         Time.timeScale = 0f;
+
+        // Congela todos los sonidos del juego (ambiente, fuego, pasos, efectos)
+        // y al reanudar siguen desde donde estaban. Los sonidos de la UI de pausa
+        // usan ignoreListenerPause para seguir sonando.
+        AudioListener.pause = true;
         // El cursor lo muestra ControlCursor
     }
 
@@ -101,6 +107,7 @@ public class MenuPausa : MonoBehaviour
         JuegoPausado = false;
         panelPausa.SetActive(false);
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         // El cursor lo bloquea ControlCursor
     }
 
@@ -109,6 +116,7 @@ public class MenuPausa : MonoBehaviour
         JuegoPausado = false;
         JuegoTerminado = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         SceneManager.LoadScene("MainMenu");
     }
 }
