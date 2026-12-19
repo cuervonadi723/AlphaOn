@@ -57,7 +57,17 @@ public class LibroCrafteoUI : MonoBehaviour
             libroPanel.SetActive(false);
         }
 
+        // Cuando termina un crafteo, actualizo el boton (antes se adivinaba con Invoke(5.2f))
+        if (crafting != null)
+            crafting.CrafteoTerminado += ActualizarEstadoPagina;
+
         MostrarPagina(0);
+    }
+
+    void OnDestroy()
+    {
+        if (crafting != null)
+            crafting.CrafteoTerminado -= ActualizarEstadoPagina;
     }
 
     void Update()
@@ -193,15 +203,16 @@ public class LibroCrafteoUI : MonoBehaviour
             return;
         }
 
-        
+        // Si no arranco (por ejemplo, ya estaba creando otra cosa), no suena ni se bloquea el boton.
+        // CraftingSystem ya muestra el mensaje con el motivo.
+        if (!crafting.Craftear(crafteo))
+            return;
+
         ReproducirSonido(sonidoCrear);
 
-        crafting.Craftear(crafteo);
-
-        if (botonCrear != null)
-            botonCrear.interactable = false;
-
-        Invoke(nameof(ActualizarEstadoPagina), 5.2f);
+        // Deja el boton deshabilitado mientras se crea; se vuelve a actualizar
+        // solo cuando CraftingSystem avisa que termino (evento CrafteoTerminado)
+        ActualizarEstadoPagina();
     }
 
     void MostrarPagina(int index)
@@ -232,7 +243,7 @@ public class LibroCrafteoUI : MonoBehaviour
             return;
 
         bool yaCreado = crafting.EstaCrafteado(crafteo);
-        bool puede = PuedeCrear(receta);
+        bool puede = PuedeCrear(receta) && !crafting.EstaCrafteando;
 
         bool recetaBloqueada =
     !recetasAvanzadasDesbloqueadas &&
@@ -244,7 +255,8 @@ public class LibroCrafteoUI : MonoBehaviour
 
         if (botonCrear != null)
         {
-            botonCrear.interactable = !yaCreado && !recetaBloqueada;
+            // Mientras se esta creando algo, el boton queda deshabilitado en todas las paginas
+            botonCrear.interactable = !yaCreado && !recetaBloqueada && !crafting.EstaCrafteando;
 
             ColorBlock colors = botonCrear.colors;
 

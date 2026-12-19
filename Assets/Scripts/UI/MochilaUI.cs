@@ -93,7 +93,8 @@ public class MochilaUI : MonoBehaviour
 
     void Start()
     {
-        fadeMochila = mochilaPanel.GetComponent<UIFade>();
+        if (mochilaPanel != null)
+            fadeMochila = mochilaPanel.GetComponent<UIFade>();
 
         inventario = new ItemID?[12];
         hotbar = new ItemID?[6];

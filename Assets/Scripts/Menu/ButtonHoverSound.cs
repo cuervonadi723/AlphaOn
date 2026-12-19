@@ -39,8 +39,11 @@ public class ButtonHoverSound : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        audioSource.pitch = pitchHover;
-        audioSource.PlayOneShot(sonido, volumenHover);
+        if (audioSource != null && sonido != null)
+        {
+            audioSource.pitch = pitchHover;
+            audioSource.PlayOneShot(sonido, volumenHover);
+        }
 
         Animar(escalaInicial * escalaHover, alphaHover);
     }
@@ -52,8 +55,11 @@ public class ButtonHoverSound : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        audioSource.pitch = pitchClick;
-        audioSource.PlayOneShot(sonido, volumenClick);
+        if (audioSource != null && sonido != null)
+        {
+            audioSource.pitch = pitchClick;
+            audioSource.PlayOneShot(sonido, volumenClick);
+        }
     }
 
     void Animar(Vector3 escalaDestino, float alphaDestino)

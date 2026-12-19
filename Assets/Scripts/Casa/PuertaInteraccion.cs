@@ -26,7 +26,8 @@ public class PuertaInteraccion : MonoBehaviour
 
         rotacionAbierta = rotacionCerrada * Quaternion.Euler(0, anguloAbierta, 0);
 
-        textoE.SetActive(false);
+        if (textoE != null)
+            textoE.SetActive(false);
     }
 
     void Update()
@@ -84,7 +85,8 @@ public class PuertaInteraccion : MonoBehaviour
         {
             jugadorCerca = true;
 
-            textoE.SetActive(true);
+            if (textoE != null)
+                textoE.SetActive(true);
         }
     }
 
@@ -94,7 +96,8 @@ public class PuertaInteraccion : MonoBehaviour
         {
             jugadorCerca = false;
 
-            textoE.SetActive(false);
+            if (textoE != null)
+                textoE.SetActive(false);
         }
     }
 }

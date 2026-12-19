@@ -17,6 +17,9 @@ public class GeneradorInteraccion : MonoBehaviour
 
     public void Revisar(CraftingSystem crafting)
     {
+        if (!ProgresoAntena.Disponible(nameof(GeneradorInteraccion)))
+            return;
+
         if (!ProgresoAntena.instance.generadorConCombustible)
         {
             if (!ProgresoAntena.instance.tieneCombustible)
@@ -84,6 +87,9 @@ public class GeneradorInteraccion : MonoBehaviour
 
     public string GetTexto()
     {
+        if (!ProgresoAntena.Disponible(nameof(GeneradorInteraccion)))
+            return "";
+
         if (!ProgresoAntena.instance.generadorConCombustible)
         {
             if (ProgresoAntena.instance.tieneCombustible)

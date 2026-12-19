@@ -45,15 +45,38 @@ public class CraftingSystem : MonoBehaviour
     private bool estaCrafteando = false;
     private Coroutine rutinaMensaje;
 
-    public void Craftear(Crafteos crafteo)
+    public bool EstaCrafteando
+    {
+        get { return estaCrafteando; }
+    }
+
+    // Se dispara cuando termina un crafteo (salga bien o falten materiales al final).
+    // Lo usa el libro para actualizar el boton sin adivinar cuanto tarda.
+    public event System.Action CrafteoTerminado;
+
+    // Devuelve true si el crafteo arranco.
+    // Devuelve false si no pudo (ya estaba creando algo, ya lo tenes, faltan materiales...).
+    public bool Craftear(Crafteos crafteo)
     {
         if (estaCrafteando)
         {
             MostrarMensaje("Ya estás creando algo");
-            return;
+            return false;
         }
 
+        // La corrutina corre sincronicamente hasta su primer "yield", asi que
+        // si las validaciones pasan, estaCrafteando ya es true al volver de StartCoroutine
         StartCoroutine(CraftearConTiempo(crafteo));
+
+        return estaCrafteando;
+    }
+
+    void TerminarCrafteo()
+    {
+        estaCrafteando = false;
+
+        if (CrafteoTerminado != null)
+            CrafteoTerminado();
     }
 
     IEnumerator CraftearConTiempo(Crafteos crafteo)
@@ -97,7 +120,7 @@ public class CraftingSystem : MonoBehaviour
         // Vuelvo a chequear por si se usaron materiales durante la espera
         if (!PuedeCraftear(receta))
         {
-            estaCrafteando = false;
+            TerminarCrafteo();
             MostrarMensaje("Faltan materiales");
             yield break;
         }
@@ -117,7 +140,7 @@ public class CraftingSystem : MonoBehaviour
             if (mochila != null)
                 mochila.ActualizarUI();
 
-            estaCrafteando = false;
+            TerminarCrafteo();
             MostrarMensaje("Venda creada!");
             yield break;
         }
@@ -129,7 +152,7 @@ public class CraftingSystem : MonoBehaviour
             if (fogataEnCasa != null)
                 fogataEnCasa.SetActive(true);
 
-            estaCrafteando = false;
+            TerminarCrafteo();
             MostrarMensaje("Fogata preparada!");
             yield break;
         }
@@ -141,14 +164,14 @@ public class CraftingSystem : MonoBehaviour
             if (camaEnCasa != null)
                 camaEnCasa.SetActive(true);
 
-            estaCrafteando = false;
+            TerminarCrafteo();
             MostrarMensaje("Cama improvisada preparada!");
             yield break;
         }
 
         DarResultado(receta);
 
-        estaCrafteando = false;
+        TerminarCrafteo();
 
         MostrarMensaje(receta.nombre + " creada!");
     }

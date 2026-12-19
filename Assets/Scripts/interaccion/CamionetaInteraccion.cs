@@ -10,6 +10,9 @@ public class CamionetaInteraccion : MonoBehaviour
 
     public void Revisar(CraftingSystem crafting)
     {
+        if (!ProgresoAntena.Disponible(nameof(CamionetaInteraccion)))
+            return;
+
         if (!ProgresoAntena.instance.puedeRevisarCamioneta)
         {
             crafting.MostrarMensaje("No necesito revisar la camioneta ahora.");
@@ -40,13 +43,18 @@ public class CamionetaInteraccion : MonoBehaviour
         crafting.inventory.AddResource(PlayerInventory.TipoRecurso.BidonLleno, 1);
         crafting.inventory.AddResource(PlayerInventory.TipoRecurso.Fusibles, 1);
 
-        FindObjectOfType<MochilaUI>().ActualizarUI();
+        MochilaUI mochila = FindObjectOfType<MochilaUI>();
+        if (mochila != null)
+            mochila.ActualizarUI();
 
         crafting.MostrarMensaje("Encontraste combustible y unos fusibles.");
     }
 
     public string GetTexto()
     {
+        if (!ProgresoAntena.Disponible(nameof(CamionetaInteraccion)))
+            return "";
+
         if (!ProgresoAntena.instance.puedeRevisarCamioneta)
             return "";
 

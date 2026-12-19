@@ -6,6 +6,9 @@ public class BidonInteraccion : MonoBehaviour
 {
     public void Tomar(CraftingSystem crafting)
     {
+        if (!ProgresoAntena.Disponible(nameof(BidonInteraccion)))
+            return;
+
         if (ProgresoAntena.instance.tieneBidon)
             return;
 
@@ -13,7 +16,9 @@ public class BidonInteraccion : MonoBehaviour
         ProgresoAntena.instance.puedeRevisarCamioneta = true;
 
         crafting.inventory.AddResource(PlayerInventory.TipoRecurso.BidonVacio, 1);
-        FindObjectOfType<MochilaUI>().ActualizarUI();
+        MochilaUI mochila = FindObjectOfType<MochilaUI>();
+        if (mochila != null)
+            mochila.ActualizarUI();
 
         crafting.MostrarMensaje("Agarraste el bidón vacío. Podrías llenarlo con combustible.");
 

@@ -20,6 +20,9 @@ public class PanelElectricoInteraccion : MonoBehaviour
 
     public void Revisar(CraftingSystem crafting)
     {
+        if (!ProgresoAntena.Disponible(nameof(PanelElectricoInteraccion)))
+            return;
+
         if (!ProgresoAntena.instance.fusiblesInstalados)
         {
             if (!ProgresoAntena.instance.tieneFusibles)
@@ -90,6 +93,9 @@ public class PanelElectricoInteraccion : MonoBehaviour
 
     public string GetTexto()
     {
+        if (!ProgresoAntena.Disponible(nameof(PanelElectricoInteraccion)))
+            return "";
+
         if (!ProgresoAntena.instance.fusiblesInstalados)
         {
             if (ProgresoAntena.instance.tieneFusibles)
