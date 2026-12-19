@@ -16,6 +16,13 @@ public class PensamientoJugador : MonoBehaviour
     public string pensamientoInicial = "Me duele todo... necesito pedir ayuda y encontrar algo para curarme.";
     public float demoraInicial = 2f;
 
+
+    [Header("Pensamiento inicial")]
+    public AudioSource audioSource;
+    public AudioClip sonidoInicio;
+
+
+
     private Coroutine rutinaActual;
 
     void Start()
@@ -29,6 +36,9 @@ public class PensamientoJugador : MonoBehaviour
 
     void MostrarInicial()
     {
+        if (audioSource != null && sonidoInicio != null)
+            audioSource.PlayOneShot(sonidoInicio);
+        
         MostrarPensamiento(pensamientoInicial);
     }
 
