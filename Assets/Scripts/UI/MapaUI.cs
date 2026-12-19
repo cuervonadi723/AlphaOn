@@ -25,25 +25,35 @@ public class MapaUI : MonoBehaviour
 
     void Update()
     {
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
         if (!mapaDesbloqueado)
             return;
 
         if (Input.GetKeyDown(KeyCode.M))
         {
-            if (mapaAbierto)
-            {
-                if (audioSource != null && sonidoCerrarMapa != null)
-                    audioSource.PlayOneShot(sonidoCerrarMapa);
+            // El estado cambia en el momento de apretar (antes cambiaba al terminar
+            // la animacion, y apretando M rapido corrian FadeIn y FadeOut a la vez)
+            mapaAbierto = !mapaAbierto;
 
-                StartCoroutine(FadeOut());
-            }
-            else
+            if (mapaAbierto)
             {
                 if (audioSource != null && sonidoAbrirMapa != null)
                     audioSource.PlayOneShot(sonidoAbrirMapa);
-
-                StartCoroutine(FadeIn());
             }
+            else
+            {
+                if (audioSource != null && sonidoCerrarMapa != null)
+                    audioSource.PlayOneShot(sonidoCerrarMapa);
+            }
+
+            // Corto la animacion anterior y arranco la nueva desde el alpha actual
+            if (fadeActual != null)
+                StopCoroutine(fadeActual);
+
+            fadeActual = StartCoroutine(Fade(mapaAbierto ? 1f : 0f));
         }
     }
 
@@ -52,30 +62,29 @@ public class MapaUI : MonoBehaviour
         mapaDesbloqueado = true;
     }
 
-    IEnumerator FadeIn()
-    {
-        mapaPanel.SetActive(true);
+    private Coroutine fadeActual;
 
-        while (canvasGroup.alpha < 1)
+    IEnumerator Fade(float objetivo)
+    {
+        if (objetivo > 0f)
+            mapaPanel.SetActive(true);
+
+        while (!Mathf.Approximately(canvasGroup.alpha, objetivo))
         {
-            canvasGroup.alpha += Time.deltaTime * velocidadFade;
+            canvasGroup.alpha = Mathf.MoveTowards(
+                canvasGroup.alpha,
+                objetivo,
+                Time.deltaTime * velocidadFade
+            );
+
             yield return null;
         }
 
-        canvasGroup.alpha = 1;
-        mapaAbierto = true;
-    }
+        canvasGroup.alpha = objetivo;
 
-    IEnumerator FadeOut()
-    {
-        while (canvasGroup.alpha > 0)
-        {
-            canvasGroup.alpha -= Time.deltaTime * velocidadFade;
-            yield return null;
-        }
+        if (objetivo == 0f)
+            mapaPanel.SetActive(false);
 
-        canvasGroup.alpha = 0;
-        mapaPanel.SetActive(false);
-        mapaAbierto = false;
+        fadeActual = null;
     }
 }

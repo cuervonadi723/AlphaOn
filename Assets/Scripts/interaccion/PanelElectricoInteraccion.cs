@@ -1,4 +1,4 @@
-using System.Collections;
+Ôªøusing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,7 +29,7 @@ public class PanelElectricoInteraccion : MonoBehaviour
                 if (chispasPanel != null)
                     chispasPanel.Play();
 
-                crafting.MostrarMensaje("Los fusibles est·n quemados.");
+                crafting.MostrarMensaje("Los fusibles est√°n quemados.");
                 return;
             }
 
@@ -55,6 +55,12 @@ public class PanelElectricoInteraccion : MonoBehaviour
 
         if (!sistemaActivado)
         {
+            if (!ProgresoAntena.instance.generadorEncendido)
+            {
+                crafting.MostrarMensaje("Falta cargar combustible y encender el generador.");
+                return;
+            }
+
             if (audioSource != null && sonidoActivarSistema != null)
                 audioSource.PlayOneShot(sonidoActivarSistema);
 
@@ -72,14 +78,14 @@ public class PanelElectricoInteraccion : MonoBehaviour
             if (pensamiento != null)
             {
                 pensamiento.MostrarPensamiento(
-                    "Ahora que la antena parece funcionar, tal vez se solucionÛ lo de la radio."
+                    "Ahora que la antena parece funcionar, tal vez se solucion√≥ lo de la radio."
                 );
             }
 
             return;
         }
 
-        crafting.MostrarMensaje("El sistema ya est· activado.");
+        crafting.MostrarMensaje("El sistema ya est√° activado.");
     }
 
     public string GetTexto()

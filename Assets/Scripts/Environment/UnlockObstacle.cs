@@ -1,4 +1,4 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
 
 public class UnlockObstacle : MonoBehaviour
 {
@@ -23,7 +23,7 @@ public class UnlockObstacle : MonoBehaviour
         if (libroUI != null && !libroUI.libroDesbloqueado)
         {
             if (crafting != null)
-                crafting.MostrarMensaje("Primero deberÌa revisar el libro de supervivencia.");
+                crafting.MostrarMensaje("Primero deber√≠a revisar el libro de supervivencia.");
 
             return;
         }
@@ -37,12 +37,13 @@ public class UnlockObstacle : MonoBehaviour
             return;
         }
 
-        if (audioSource != null && sonidoGolpe != null)
-        {
-            audioSource.pitch = Random.Range(0.7f, 1.2f);
-            audioSource.volume = Random.Range(0.5f, 0.7f);
-            audioSource.PlayOneShot(sonidoGolpe);
-        }
+        // Sonido con variacion, sin modificar el AudioSource asignado
+        SonidoUtil.ReproducirVariado(
+            audioSource,
+            sonidoGolpe,
+            Random.Range(0.7f, 1.2f),
+            Random.Range(0.5f, 0.7f)
+        );
 
         if (particulasMadera != null)
         {
@@ -70,7 +71,7 @@ public class UnlockObstacle : MonoBehaviour
     public string GetTexto(CraftingSystem crafting)
     {
         if (crafting == null || !crafting.EstaCrafteado(CraftingSystem.Crafteos.Hacha))
-            return "Necesit·s hacha";
+            return "Necesit√°s hacha";
 
         return "Romper bloqueo (" + golpesActuales + "/" + golpesNecesarios + ")";
     }

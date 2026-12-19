@@ -19,7 +19,12 @@ public class ReproducirAnimacionHerramienta : MonoBehaviour
 
     void Update()
     {
-        if (MochilaUI.MochilaAbiertaGlobal)
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        // Con la mochila, el libro o una nota abiertos el click es para la UI, no para golpear
+        if (PlayerInput.HayPanelAbierto())
             return;
 
         if (Input.GetMouseButtonDown(0))

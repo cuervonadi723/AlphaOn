@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class LibroInteraccion : MonoBehaviour
 {
@@ -28,7 +28,11 @@ public class LibroInteraccion : MonoBehaviour
 
     void Update()
     {
-        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && !yaLeido)
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && PlayerInput.PuedeInteractuarPorTrigger() && !yaLeido)
         {
             if (audioSource != null && sonidoLibro != null)
             {
@@ -47,7 +51,7 @@ public class LibroInteraccion : MonoBehaviour
 
             if (pensamiento != null)
                 pensamiento.MostrarPensamiento(
-                    "Parece que hay algo dentro. Deber�a encontrar una forma de derribar esa puerta."
+                    "Parece que hay algo dentro. Debería encontrar una forma de derribar esa puerta."
                 );
 
             yaLeido = true;

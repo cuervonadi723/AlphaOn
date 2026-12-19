@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class FoodItem : MonoBehaviour
 {
@@ -29,7 +29,7 @@ public class FoodItem : MonoBehaviour
         }
         else
         {
-            crafting.MostrarMensaje("No puedo cargar m�s latas.");
+            crafting.MostrarMensaje("No puedo cargar más latas.");
         }
     }
 }

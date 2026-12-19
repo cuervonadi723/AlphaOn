@@ -7,14 +7,12 @@ public class OpcionesBrillo : MonoBehaviour
     public Image panelBrillo;
     public Slider sliderBrillo;
 
-    [Header("Configuracion")]
-    public float oscuridadMaxima = 0.55f;
-
-    private const string KEY_BRILLO = "brillo";
+    // La oscuridad maxima y la clave de guardado estan en AjustesGuardados,
+    // asi el menu y el juego usan exactamente la misma cuenta.
 
     void Start()
     {
-        float brilloGuardado = PlayerPrefs.GetFloat(KEY_BRILLO, 0.5f);
+        float brilloGuardado = AjustesGuardados.Brillo;
 
         if (sliderBrillo != null)
             sliderBrillo.SetValueWithoutNotify(brilloGuardado);
@@ -26,7 +24,7 @@ public class OpcionesBrillo : MonoBehaviour
     {
         AplicarBrillo(valor);
 
-        PlayerPrefs.SetFloat(KEY_BRILLO, valor);
+        PlayerPrefs.SetFloat(AjustesGuardados.KEY_BRILLO, valor);
         PlayerPrefs.Save();
     }
 
@@ -34,10 +32,8 @@ public class OpcionesBrillo : MonoBehaviour
     {
         if (panelBrillo == null) return;
 
-        float alpha = Mathf.Lerp(oscuridadMaxima, 0f, valor);
-
         Color color = panelBrillo.color;
-        color.a = alpha;
+        color.a = AjustesGuardados.OscuridadSegunBrillo(valor);
         panelBrillo.color = color;
     }
 }

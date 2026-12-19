@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class RadioInteraccion : MonoBehaviour
 {
@@ -21,7 +21,7 @@ public class RadioInteraccion : MonoBehaviour
 
     [Header("Noche")]
     public Light luzSol;
-    public float intensidadNoche = 0.15f;
+    public float intensidadNoche = 0.10f;
 
     void Start()
     {
@@ -31,7 +31,11 @@ public class RadioInteraccion : MonoBehaviour
 
     void Update()
     {
-        if (jugadorCerca && Input.GetKeyDown(KeyCode.E))
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && PlayerInput.PuedeInteractuarPorTrigger())
         {
             UsarRadio();
         }
@@ -46,14 +50,14 @@ public class RadioInteraccion : MonoBehaviour
             if (crafting != null)
             {
                 crafting.MostrarMensaje(
-                    "Sin señal... solo se escucha estática..."
+                    "Sin seÃ±al... solo se escucha estÃ¡tica..."
                 );
             }
 
             if (!yaPensoAntena && pensamiento != null)
             {
                 pensamiento.MostrarPensamiento(
-                    "Tal vez Ignacio tenía razón. Debería revisar la antena."
+                    "Tal vez Ignacio tenÃ­a razÃ³n. DeberÃ­a revisar la antena."
                 );
 
                 yaPensoAntena = true;
@@ -69,7 +73,7 @@ public class RadioInteraccion : MonoBehaviour
             if (crafting != null)
             {
                 crafting.MostrarMensaje(
-                    "¿Me recibe?... aquí central de rescate..."
+                    "Â¿Me recibe?... aquÃ­ central de rescate..."
                 );
             }
 
@@ -89,7 +93,7 @@ public class RadioInteraccion : MonoBehaviour
         if (crafting != null)
         {
             crafting.MostrarMensaje(
-                "Radio: Solo se escucha estática..."
+                "Radio: Solo se escucha estÃ¡tica..."
             );
         }
     }
@@ -99,7 +103,7 @@ public class RadioInteraccion : MonoBehaviour
         if (crafting != null)
         {
             crafting.MostrarMensaje(
-                "Señal recuperada... manténgase en la zona... enviaremos ayuda al amanecer."
+                "SeÃ±al recuperada... mantÃ©ngase en la zona... enviaremos ayuda al amanecer."
             );
         }
     }
@@ -125,7 +129,7 @@ public class RadioInteraccion : MonoBehaviour
         if (pensamiento != null)
         {
             pensamiento.MostrarPensamiento(
-                "Está oscureciendo... necesito hacer una fogata y preparar un lugar para dormir."
+                "EstÃ¡ oscureciendo... necesito hacer una fogata y preparar un lugar para dormir."
             );
         }
     }

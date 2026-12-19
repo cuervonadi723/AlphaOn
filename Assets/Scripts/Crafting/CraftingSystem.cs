@@ -1,4 +1,4 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
 using TMPro;
 using System.Collections;
 
@@ -43,12 +43,13 @@ public class CraftingSystem : MonoBehaviour
     public GameObject fogataEnCasa;
     public GameObject camaEnCasa;
     private bool estaCrafteando = false;
+    private Coroutine rutinaMensaje;
 
     public void Craftear(Crafteos crafteo)
     {
         if (estaCrafteando)
         {
-            MostrarMensaje("Ya est·s creando algo");
+            MostrarMensaje("Ya est√°s creando algo");
             return;
         }
 
@@ -67,7 +68,7 @@ public class CraftingSystem : MonoBehaviour
 
         if (receta.crafteado && crafteo != Crafteos.Fogata)
         {
-            MostrarMensaje("Ya tenÈs " + receta.nombre);
+            MostrarMensaje("Ya ten√©s " + receta.nombre);
             yield break;
         }
 
@@ -92,6 +93,14 @@ public class CraftingSystem : MonoBehaviour
 
         if (textoContadorCrafteo != null)
             textoContadorCrafteo.text = "";
+
+        // Vuelvo a chequear por si se usaron materiales durante la espera
+        if (!PuedeCraftear(receta))
+        {
+            estaCrafteando = false;
+            MostrarMensaje("Faltan materiales");
+            yield break;
+        }
 
         GastarRecursos(receta);
 
@@ -210,19 +219,12 @@ public class CraftingSystem : MonoBehaviour
         if (mensajeTexto == null)
             return;
 
-        StopCoroutineSafe();
-        StartCoroutine(MostrarMensajeTemporal(mensaje));
-    }
+        // Solo freno el mensaje anterior, NO el crafteo en curso
+        // (antes StopAllCoroutines cancelaba tambien CraftearConTiempo).
+        if (rutinaMensaje != null)
+            StopCoroutine(rutinaMensaje);
 
-    void StopCoroutineSafe()
-    {
-        StopAllCoroutines();
-
-        if (estaCrafteando)
-            estaCrafteando = false;
-
-        if (textoContadorCrafteo != null)
-            textoContadorCrafteo.text = "";
+        rutinaMensaje = StartCoroutine(MostrarMensajeTemporal(mensaje));
     }
 
     IEnumerator MostrarMensajeTemporal(string mensaje)

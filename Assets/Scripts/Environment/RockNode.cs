@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class RockNode : MonoBehaviour
 {
@@ -37,12 +37,13 @@ public class RockNode : MonoBehaviour
         }
 
         // sonido
-        if (audioSource != null && sonidoGolpe != null)
-        {
-            audioSource.pitch = Random.Range(0.7f, 1.3f);
-            audioSource.volume = Random.Range(0.5f, 0.7f);
-            audioSource.PlayOneShot(sonidoGolpe);
-        }
+        // Sonido con variacion, sin modificar el AudioSource del jugador
+        SonidoUtil.ReproducirVariado(
+            audioSource,
+            sonidoGolpe,
+            Random.Range(0.7f, 1.3f),
+            Random.Range(0.5f, 0.7f)
+        );
 
         // particulkas de piedra
         if (particulasPiedra != null)
@@ -72,10 +73,31 @@ public class RockNode : MonoBehaviour
 
         if (golpesActuales >= golpesNecesarios)
         {
-            crafting.inventory.AddResource(
+            // Si no entra ninguna piedra, la roca no se rompe: queda a un golpe
+            // para cuando el jugador haga lugar (antes se destruia y se perdia todo)
+            if (crafting.inventory.EspacioDisponible(PlayerInventory.TipoRecurso.Piedra) == 0)
+            {
+                golpesActuales = golpesNecesarios - 1;
+                crafting.MostrarMensaje("No puedo cargar más piedras.");
+                return;
+            }
+
+            int piedras = crafting.inventory.AgregarRecurso(
                 PlayerInventory.TipoRecurso.Piedra,
                 piedrasQueDa
             );
+
+            string mensaje = "Recolectaste " + piedras + " piedras";
+
+            if (piedras < piedrasQueDa)
+                mensaje += " (no me entraron todas)";
+
+            crafting.MostrarMensaje(mensaje);
+
+            // Para que la cantidad se vea enseguida en la hotbar/mochila
+            MochilaUI mochila = FindObjectOfType<MochilaUI>();
+            if (mochila != null)
+                mochila.ActualizarUI();
 
             Destroy(gameObject);
         }
@@ -84,7 +106,7 @@ public class RockNode : MonoBehaviour
     public string GetTexto(CraftingSystem crafting)
     {
         if (!crafting.EstaCrafteado(CraftingSystem.Crafteos.Pico))
-            return "Necesit�s pico";
+            return "Necesitás pico";
 
         return "E: picar (" + golpesActuales + "/" + golpesNecesarios + ")";
     }

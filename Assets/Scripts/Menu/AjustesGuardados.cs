@@ -1,0 +1,96 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+
+// Guarda en un solo lugar las claves y valores por defecto de las opciones
+// (volumen y brillo), y las aplica automaticamente en las escenas de juego.
+// No hace falta agregar este script a ningun objeto: se engancha solo al arrancar.
+public static class AjustesGuardados
+{
+    // Claves nuevas: los valores que se guardaron con la version anterior
+    // (que usaban otra escala) se ignoran y todos arrancan con los defaults.
+    public const string KEY_MUSICA = "opciones_volumenMusica";
+    public const string KEY_EFECTOS = "opciones_volumenEfectos";
+    public const string KEY_BRILLO = "opciones_brillo";
+
+    // Por defecto todo al maximo = el juego se escucha y se ve como fue ajustado
+    public const float DEFAULT_MUSICA = 1f;
+    public const float DEFAULT_EFECTOS = 1f;
+    public const float DEFAULT_BRILLO = 1f;
+
+    // Que tan oscuro queda con el brillo en 0
+    public const float OSCURIDAD_MAXIMA = 0.55f;
+
+    public static float VolumenMusica
+    {
+        get { return PlayerPrefs.GetFloat(KEY_MUSICA, DEFAULT_MUSICA); }
+    }
+
+    public static float VolumenEfectos
+    {
+        get { return PlayerPrefs.GetFloat(KEY_EFECTOS, DEFAULT_EFECTOS); }
+    }
+
+    public static float Brillo
+    {
+        get { return PlayerPrefs.GetFloat(KEY_BRILLO, DEFAULT_BRILLO); }
+    }
+
+    // Alpha del panel negro que oscurece la pantalla segun el brillo (0 = no oscurece)
+    public static float OscuridadSegunBrillo(float brillo)
+    {
+        return Mathf.Lerp(OSCURIDAD_MAXIMA, 0f, brillo);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Inicializar()
+    {
+        SceneManager.sceneLoaded += AlCargarEscena;
+    }
+
+    static void AlCargarEscena(Scene escena, LoadSceneMode modo)
+    {
+        // En el menu, AudioSettings y OpcionesBrillo ya manejan todo por su cuenta
+        bool esMenu =
+            Object.FindObjectOfType<AudioSettings>(true) != null ||
+            Object.FindObjectOfType<OpcionesBrillo>(true) != null;
+
+        if (esMenu)
+        {
+            // AudioListener.volume es global y sobrevive al cambio de escena:
+            // lo vuelvo a 1 para no bajar el menu dos veces
+            AudioListener.volume = 1f;
+            return;
+        }
+
+        // En el juego no hay musica: el slider de efectos controla todo el sonido
+        AudioListener.volume = VolumenEfectos;
+
+        CrearPanelBrillo(OscuridadSegunBrillo(Brillo));
+    }
+
+    static void CrearPanelBrillo(float alpha)
+    {
+        if (alpha <= 0f)
+            return;
+
+        GameObject objeto = new GameObject("AjusteBrillo (auto)");
+
+        Canvas canvas = objeto.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32000; // por encima de toda la UI, igual que en el menu
+
+        GameObject panel = new GameObject("Oscuridad");
+        panel.transform.SetParent(objeto.transform, false);
+
+        Image imagen = panel.AddComponent<Image>();
+        imagen.color = new Color(0f, 0f, 0f, alpha);
+        imagen.raycastTarget = false; // que no bloquee clicks en los botones
+
+        RectTransform rect = imagen.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+    }
+}

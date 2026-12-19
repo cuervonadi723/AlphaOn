@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Tree : MonoBehaviour
 {
@@ -37,12 +37,13 @@ public class Tree : MonoBehaviour
             return;
         }
 
-        if (audioSource != null && sonidoGolpe != null)
-        {
-            audioSource.pitch = Random.Range(0.7f, 1.3f);
-            audioSource.volume = Random.Range(0.5f, 0.7f);
-            audioSource.PlayOneShot(sonidoGolpe);
-        }
+        // Sonido con variacion, sin modificar el AudioSource del jugador
+        SonidoUtil.ReproducirVariado(
+            audioSource,
+            sonidoGolpe,
+            Random.Range(0.7f, 1.3f),
+            Random.Range(0.5f, 0.7f)
+        );
 
         if (particulasMadera != null)
         {
@@ -70,17 +71,27 @@ public class Tree : MonoBehaviour
 
         if (golpesActuales >= golpesNecesarios)
         {
-            bool agregoMadera = crafting.inventory.AddResource(PlayerInventory.TipoRecurso.Madera, maderaQueDa);
-            bool agregoHojas = crafting.inventory.AddResource(PlayerInventory.TipoRecurso.Hojas, hojasQueDa);
+            PlayerInventory inv = crafting.inventory;
 
-            if (agregoMadera || agregoHojas)
+            // Si no entra nada, el arbol no se cae: queda a un golpe de caerse
+            // para cuando el jugador haga lugar (antes se destruia y se perdia todo)
+            if (inv.EspacioDisponible(PlayerInventory.TipoRecurso.Madera) == 0 &&
+                inv.EspacioDisponible(PlayerInventory.TipoRecurso.Hojas) == 0)
             {
-                crafting.MostrarMensaje("Recolectaste madera y hojas");
+                golpesActuales = golpesNecesarios - 1;
+                crafting.MostrarMensaje("No puedo cargar más madera ni hojas.");
+                return;
             }
-            else
-            {
-                crafting.MostrarMensaje("No puedo cargar m�s recursos");
-            }
+
+            int madera = inv.AgregarRecurso(PlayerInventory.TipoRecurso.Madera, maderaQueDa);
+            int hojas = inv.AgregarRecurso(PlayerInventory.TipoRecurso.Hojas, hojasQueDa);
+
+            string mensaje = "Recolectaste " + madera + " de madera y " + hojas + " hojas";
+
+            if (madera < maderaQueDa || hojas < hojasQueDa)
+                mensaje += " (no me entró todo)";
+
+            crafting.MostrarMensaje(mensaje);
 
             MochilaUI mochila = FindObjectOfType<MochilaUI>();
             if (mochila != null)
@@ -93,7 +104,7 @@ public class Tree : MonoBehaviour
     public string GetTexto(CraftingSystem crafting)
     {
         if (!crafting.EstaCrafteado(CraftingSystem.Crafteos.Hacha))
-            return "Necesit�s hacha";
+            return "Necesitás hacha";
 
         return "E: talar (" + golpesActuales + "/" + golpesNecesarios + ")";
     }

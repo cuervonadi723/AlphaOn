@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class AntenaInteraccion : MonoBehaviour
 {
@@ -19,7 +19,11 @@ public class AntenaInteraccion : MonoBehaviour
 
     void Update()
     {
-        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && !reparada)
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && PlayerInput.PuedeInteractuarPorTrigger() && !reparada)
         {
             if (ProgresoAntena.instance.generadorEncendido)
             {
@@ -28,7 +32,7 @@ public class AntenaInteraccion : MonoBehaviour
             else
             {
                 if (crafting != null)
-                    crafting.MostrarMensaje("La antena no tiene energía. Primero necesito encender el generador.");
+                    crafting.MostrarMensaje("La antena no tiene energÃ­a. Primero necesito encender el generador.");
             }
         }
     }
@@ -44,7 +48,7 @@ public class AntenaInteraccion : MonoBehaviour
             mesaTrabajo.ActivarEnergia();
 
         if (crafting != null)
-            crafting.MostrarMensaje("Creo que ya quedó... Tal vez ahora funcione la mesa de trabajo de la casa.");
+            crafting.MostrarMensaje("Creo que ya quedÃ³... Tal vez ahora funcione la mesa de trabajo de la casa.");
 
         if (textoE != null)
             textoE.SetActive(false);

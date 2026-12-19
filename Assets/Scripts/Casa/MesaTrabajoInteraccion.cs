@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,7 +22,11 @@ public class MesaTrabajoInteraccion : MonoBehaviour
 
     void Update()
     {
-        if (jugadorCerca && Input.GetKeyDown(KeyCode.E))
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && PlayerInput.PuedeInteractuarPorTrigger())
         {
             UsarMesa();
         }
@@ -38,7 +42,7 @@ public class MesaTrabajoInteraccion : MonoBehaviour
 
         if (!tieneEnergia)
         {
-            crafting.MostrarMensaje("No tiene energía...");
+            crafting.MostrarMensaje("No tiene energÃ­a...");
             return;
         }
 
@@ -49,12 +53,12 @@ public class MesaTrabajoInteraccion : MonoBehaviour
             if (libroCrafteoUI != null)
                 libroCrafteoUI.DesbloquearRecetasAvanzadas();
 
-            crafting.MostrarMensaje("La mesa de trabajo volvió a funcionar.");
+            crafting.MostrarMensaje("La mesa de trabajo volviÃ³ a funcionar.");
 
             if (pensamiento != null)
             {
                 pensamiento.MostrarPensamiento(
-                    "Debería revisar el libro. Tal vez aparecieron nuevas recetas."
+                    "DeberÃ­a revisar el libro. Tal vez aparecieron nuevas recetas."
                 );
             }
 

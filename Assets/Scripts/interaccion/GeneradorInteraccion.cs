@@ -1,4 +1,4 @@
-using System.Collections;
+Ôªøusing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,7 +25,7 @@ public class GeneradorInteraccion : MonoBehaviour
 
                     audioSource.PlayOneShot(sonidoRevisarGenerador);
                 
-                crafting.MostrarMensaje("El tanque est· vacÌo.");
+                crafting.MostrarMensaje("El tanque est√° vac√≠o.");
                 return;
             }
 
@@ -35,7 +35,7 @@ public class GeneradorInteraccion : MonoBehaviour
             return;
         }
 
-        crafting.MostrarMensaje("El generador ya est· funcionando.");
+        crafting.MostrarMensaje("El generador ya est√° funcionando.");
     }
 
     IEnumerator CargarCombustible(CraftingSystem crafting)

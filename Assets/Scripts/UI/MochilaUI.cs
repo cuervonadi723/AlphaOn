@@ -108,6 +108,9 @@ public class MochilaUI : MonoBehaviour
 
     void Update()
     {
+        if (MenuPausa.InputBloqueado)
+            return;
+
         if (mochilaDesbloqueada && Input.GetKeyDown(KeyCode.Tab))
         {
             mochilaAbierta = !mochilaAbierta;
@@ -133,12 +136,6 @@ public class MochilaUI : MonoBehaviour
                 }
             }
 
-            Cursor.lockState = mochilaAbierta
-                ? CursorLockMode.None
-                : CursorLockMode.Locked;
-
-            Cursor.visible = mochilaAbierta;
-
             if (scriptMovimiento != null)
                 scriptMovimiento.enabled = !mochilaAbierta;
 
@@ -160,6 +157,9 @@ public class MochilaUI : MonoBehaviour
 
         if (mochilaAbierta && Input.GetKeyDown(KeyCode.Escape))
         {
+            MenuPausa.ConsumirEscape();
+            ReproducirSonido(sonidoCerrar);
+
             mochilaAbierta = false;
             MochilaAbiertaGlobal = false;
 
@@ -167,9 +167,6 @@ public class MochilaUI : MonoBehaviour
                 fadeMochila.Ocultar();
             else if (mochilaPanel != null)
                 mochilaPanel.SetActive(false);
-
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
 
             if (scriptMovimiento != null)
                 scriptMovimiento.enabled = true;

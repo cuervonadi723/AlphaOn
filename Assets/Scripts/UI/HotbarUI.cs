@@ -32,6 +32,10 @@ public class HotbarUI : MonoBehaviour
 
     void Update()
     {
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
         if (slots == null || slots.Length == 0)
             return;
 

@@ -40,11 +40,13 @@ public class LibroCrafteoUI : MonoBehaviour
     private int paginaActual = 0;
     private bool libroAbierto = false;
     public bool libroDesbloqueado = false;
-    
+
+    public static bool LibroAbiertoGlobal = false;
 
     void Start()
     {
         libroAbierto = false;
+        LibroAbiertoGlobal = false;
 
         if (libroPanel != null)
         {
@@ -60,6 +62,16 @@ public class LibroCrafteoUI : MonoBehaviour
 
     void Update()
     {
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        if (libroAbierto && Input.GetKeyDown(KeyCode.Escape))
+        {
+            MenuPausa.ConsumirEscape();
+            CerrarLibro();
+            return;
+        }
+
         if (libroDesbloqueado && Input.GetKeyDown(KeyCode.B))
         {
             if (libroAbierto)
@@ -67,17 +79,12 @@ public class LibroCrafteoUI : MonoBehaviour
             else
                 AbrirLibro();
         }
-
-        if (libroAbierto)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
     }
 
     public void AbrirLibro()
     {
         libroAbierto = true;
+        LibroAbiertoGlobal = true;
 
         ReproducirSonido(sonidoAbrir);
 
@@ -88,9 +95,6 @@ public class LibroCrafteoUI : MonoBehaviour
 
         if (zoomLibro != null)
             zoomLibro.ReproducirZoom();
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
 
         if (scriptMovimiento != null)
             scriptMovimiento.enabled = false;
@@ -107,6 +111,7 @@ public class LibroCrafteoUI : MonoBehaviour
     public void CerrarLibro()
     {
         libroAbierto = false;
+        LibroAbiertoGlobal = false;
 
         ReproducirSonido(sonidoCerrar);
 
@@ -114,9 +119,6 @@ public class LibroCrafteoUI : MonoBehaviour
             fadeLibro.Ocultar();
         else if (libroPanel != null)
             libroPanel.SetActive(false);
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
 
         if (scriptMovimiento != null)
             scriptMovimiento.enabled = true;
@@ -287,12 +289,10 @@ public class LibroCrafteoUI : MonoBehaviour
     {
         libroDesbloqueado = true;
         libroAbierto = false;
+        LibroAbiertoGlobal = false;
 
         if (libroPanel != null)
             libroPanel.SetActive(false);
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
     }
 
     public void DesbloquearRecetasAvanzadas()

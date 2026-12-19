@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -41,19 +41,19 @@ public class DormirInteraccion : MonoBehaviour
 
         if (ProgresoAntena.instance == null || !ProgresoAntena.instance.debeDormir)
         {
-            crafting.MostrarMensaje("Todavía no necesito dormir.");
+            crafting.MostrarMensaje("TodavÃ­a no necesito dormir.");
             return;
         }
 
         if (fogataEnCasa == null || !fogataEnCasa.activeSelf)
         {
-           crafting.MostrarMensaje("Hace demasiado frío. Necesito una fogata antes de dormir.");
+           crafting.MostrarMensaje("Hace demasiado frÃ­o. Necesito una fogata antes de dormir.");
             return;
         }
 
         if (!crafting.EstaCrafteado(CraftingSystem.Crafteos.Lanza))
         {
-            crafting.MostrarMensaje("No me siento seguro pasando la noche sin algún tipo de arma.");
+            crafting.MostrarMensaje("No me siento seguro pasando la noche sin algÃºn tipo de arma.");
             return;
         }
 
@@ -62,7 +62,7 @@ public class DormirInteraccion : MonoBehaviour
 
         if (playerStats != null && playerStats.food != null && playerStats.food.current < comidaNecesaria)
         {
-            crafting.MostrarMensaje("Tengo hambre. Ignacio marcó algunos lugares en el mapa, tal vez encuentre algo útil.");
+            crafting.MostrarMensaje("Tengo hambre. Ignacio marcÃ³ algunos lugares en el mapa, tal vez encuentre algo Ãºtil.");
             return;
         }
 
@@ -117,14 +117,15 @@ public class DormirInteraccion : MonoBehaviour
         yield return new WaitForSeconds(2f);
 
         if (crafting != null)
-            crafting.MostrarMensaje("Finalmente... voy a salir de aquí.");
+            crafting.MostrarMensaje("Finalmente... voy a salir de aquÃ­.");
 
         yield return new WaitForSeconds(3f);
 
+        // Desde aca el juego termino: la pausa y el input del jugador quedan bloqueados
+        MenuPausa.JuegoTerminado = true;
+
         if (panelFinal != null)
             panelFinal.SetActive(true);
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
 
         Time.timeScale = 0f;
 

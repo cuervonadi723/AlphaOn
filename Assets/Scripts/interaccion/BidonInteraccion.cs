@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,13 +15,13 @@ public class BidonInteraccion : MonoBehaviour
         crafting.inventory.AddResource(PlayerInventory.TipoRecurso.BidonVacio, 1);
         FindObjectOfType<MochilaUI>().ActualizarUI();
 
-        crafting.MostrarMensaje("Agarraste el bidón vacío. Podrías llenarlo con combustible.");
+        crafting.MostrarMensaje("Agarraste el bidÃ³n vacÃ­o. PodrÃ­as llenarlo con combustible.");
 
         Destroy(gameObject);
     }
 
     public string GetTexto()
     {
-        return "E: tomar bidón";
+        return "E: tomar bidÃ³n";
     }
 }

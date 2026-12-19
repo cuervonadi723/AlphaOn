@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -35,7 +35,7 @@ public class BotellaAguaItem : MonoBehaviour
         }
         else
         {
-            crafting.MostrarMensaje("No puedo cargar m�s botellas.");
+            crafting.MostrarMensaje("No puedo cargar más botellas.");
         }
     }
 }

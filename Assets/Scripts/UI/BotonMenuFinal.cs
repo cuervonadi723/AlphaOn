@@ -10,6 +10,8 @@ public class BotonMenuFinal : MonoBehaviour
     public void VolverAlMenu()
     {
         Time.timeScale = 1f;
+        MenuPausa.JuegoTerminado = false;
+        MenuPausa.JuegoPausado = false;
 
         if (audioFinal != null)
             audioFinal.Stop();

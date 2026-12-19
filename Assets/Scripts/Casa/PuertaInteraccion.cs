@@ -31,7 +31,11 @@ public class PuertaInteraccion : MonoBehaviour
 
     void Update()
     {
-        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && !moviendoPuerta)
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
+        if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && PlayerInput.PuedeInteractuarPorTrigger() && !moviendoPuerta)
         {
             if (audioSource != null && sonidosPuerta.Length > 0)
             {

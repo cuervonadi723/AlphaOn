@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,7 +7,7 @@ public class PensamientoTrigger : MonoBehaviour
     public PensamientoJugador pensamientoJugador;
 
     [TextArea] //es premiun esto :D
-    public string mensaje = "Podr�a pedir ayuda en esa casa abandonada.";
+    public string mensaje = "Podría pedir ayuda en esa casa abandonada.";
 
     private bool yaMostrado = false;
 

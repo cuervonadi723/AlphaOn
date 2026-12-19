@@ -11,20 +11,19 @@ public class AudioSettings : MonoBehaviour
     public Slider sliderMusica;
     public Slider sliderEfectos;
 
-    [Header("Multiplicadores")]
-    public float multiplicadorMusica = 2f;
-    public float multiplicadorEfectos = 1f;
-
-    private const string KEY_MUSICA = "volumenMusica";
-    private const string KEY_EFECTOS = "volumenEfectos";
+    [Header("Volumen con el slider al maximo")]
+    // Antes se usaba un multiplicador x2 y desde la mitad del slider ya no cambiaba nada
+    // (el volumen de un AudioSource no pasa de 1). Ahora todo el recorrido del slider sirve.
+    [Range(0f, 1f)] public float volumenMaximoMusica = 0.8f;
+    [Range(0f, 1f)] public float volumenMaximoEfectos = 0.5f;
 
     void Start()
     {
-        float volumenMusicaGuardado = PlayerPrefs.GetFloat(KEY_MUSICA, 0.4f);
-        float volumenEfectosGuardado = PlayerPrefs.GetFloat(KEY_EFECTOS, 0.5f);
+        float volumenMusicaGuardado = AjustesGuardados.VolumenMusica;
+        float volumenEfectosGuardado = AjustesGuardados.VolumenEfectos;
 
-        musica.volume = volumenMusicaGuardado * multiplicadorMusica;
-        efectos.volume = volumenEfectosGuardado * multiplicadorEfectos;
+        AplicarMusica(volumenMusicaGuardado);
+        AplicarEfectos(volumenEfectosGuardado);
 
         if (sliderMusica != null)
             sliderMusica.SetValueWithoutNotify(volumenMusicaGuardado);
@@ -35,17 +34,29 @@ public class AudioSettings : MonoBehaviour
 
     public void CambiarVolumenMusica(float valor)
     {
-        musica.volume = valor * multiplicadorMusica;
+        AplicarMusica(valor);
 
-        PlayerPrefs.SetFloat(KEY_MUSICA, valor);
+        PlayerPrefs.SetFloat(AjustesGuardados.KEY_MUSICA, valor);
         PlayerPrefs.Save();
     }
 
     public void CambiarVolumenEfectos(float valor)
     {
-        efectos.volume = valor * multiplicadorEfectos;
+        AplicarEfectos(valor);
 
-        PlayerPrefs.SetFloat(KEY_EFECTOS, valor);
+        PlayerPrefs.SetFloat(AjustesGuardados.KEY_EFECTOS, valor);
         PlayerPrefs.Save();
+    }
+
+    void AplicarMusica(float valor)
+    {
+        if (musica != null)
+            musica.volume = valor * volumenMaximoMusica;
+    }
+
+    void AplicarEfectos(float valor)
+    {
+        if (efectos != null)
+            efectos.volume = valor * volumenMaximoEfectos;
     }
 }

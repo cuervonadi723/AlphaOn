@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class EnterHouse : MonoBehaviour
@@ -20,7 +20,7 @@ public class EnterHouse : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             playerInside = true;
-            Debug.Log("Presion� E para entrar");
+            Debug.Log("Presioná E para entrar");
         }
     }
 

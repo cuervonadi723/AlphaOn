@@ -21,14 +21,44 @@ public class PlayerInput : MonoBehaviour
 
     RaycastHit hit;
 
+    // true si el raycast esta apuntando a algo con lo que se interactua con E (lo setea Detectar)
+    public static bool MirandoInteractuable { get; private set; }
+
+    // Para los scripts que usan trigger + E (puerta, radio, mesa, libro):
+    // solo responden si el jugador NO esta mirando otro interactuable
+    // y no hay una nota, la mochila o el libro abiertos.
+    // Asi una sola E no activa dos cosas a la vez.
+    public static bool PuedeInteractuarPorTrigger()
+    {
+        return !MirandoInteractuable && !HayPanelAbierto();
+    }
+
+    // Mochila, libro de crafteo o una nota abiertos: el jugador no usa herramientas ni interactua
+    public static bool HayPanelAbierto()
+    {
+        return NotaUI.NotaAbiertaGlobal ||
+               MochilaUI.MochilaAbiertaGlobal ||
+               LibroCrafteoUI.LibroAbiertoGlobal;
+    }
+
+    void OnDisable()
+    {
+        MirandoInteractuable = false;
+    }
+
     void Update()
     {
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
         if (MochilaUI.MochilaAbiertaGlobal)
             return;
 
         Detectar();
 
-        if (Input.GetKeyDown(KeyCode.E))
+        // Con una nota abierta, la E sirve para cerrarla (lo maneja NotaUI), no para interactuar
+        if (Input.GetKeyDown(KeyCode.E) && !NotaUI.NotaAbiertaGlobal)
         {
             Interactuar();
         }
@@ -47,12 +77,15 @@ public class PlayerInput : MonoBehaviour
             }
         }
 
-        if (Input.GetMouseButtonDown(0))
+        // Con una nota abierta el click no usa la herramienta
+        if (Input.GetMouseButtonDown(0) && !NotaUI.NotaAbiertaGlobal)
             UsarHerramienta();
     }
 
     void Detectar()  //coloco los objetos interactuables, medio logico el comentario pero me sirve p futuro. 
     {
+        MirandoInteractuable = false;
+
         if (interactuarTexto == null) return;
 
         Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -63,6 +96,7 @@ public class PlayerInput : MonoBehaviour
             if (r != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "RECOLECTAR";
                 return;
             }
@@ -95,6 +129,7 @@ public class PlayerInput : MonoBehaviour
             if (comida != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "TOMAR";
                 return;
             }
@@ -103,6 +138,7 @@ public class PlayerInput : MonoBehaviour
             if (botella != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "TOMAR";
                 return;
             }
@@ -111,6 +147,7 @@ public class PlayerInput : MonoBehaviour
             if (agua != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "BEBER";
                 return;
             }
@@ -119,6 +156,7 @@ public class PlayerInput : MonoBehaviour
             if (nota != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "LEER";
                 return;
             }
@@ -127,6 +165,7 @@ public class PlayerInput : MonoBehaviour
             if (generador != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "REVISAR";
                 return;
             }
@@ -135,6 +174,7 @@ public class PlayerInput : MonoBehaviour
             if (panel != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "REVISAR";
                 return;
             }
@@ -143,6 +183,7 @@ public class PlayerInput : MonoBehaviour
             if (bidon != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "TOMAR";
                 return;
             }
@@ -155,6 +196,7 @@ public class PlayerInput : MonoBehaviour
                 if (texto != "")
                 {
                     interactuarTexto.gameObject.SetActive(true);
+                    MirandoInteractuable = true;
                     interactuarTexto.text = "REVISAR";
                     return;
                 }
@@ -164,6 +206,7 @@ public class PlayerInput : MonoBehaviour
             if (cama != null)
             {
                 interactuarTexto.gameObject.SetActive(true);
+                MirandoInteractuable = true;
                 interactuarTexto.text = "DORMIR";
                 return;
             }

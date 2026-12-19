@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
-using UnityEngine.UI;
 
 public class MenuManager : MonoBehaviour
 {
@@ -14,9 +13,6 @@ public class MenuManager : MonoBehaviour
     public CanvasGroup opcionesCanvasGroup;
     public CanvasGroup partidaCanvasGroup;
 
-    [Header("Botones")]
-    public Button botonCargarPartida;
-
     [Header("Fade Escena")]
     public FadeController fadeController;
 
@@ -28,6 +24,10 @@ public class MenuManager : MonoBehaviour
 
     void Start()
     {
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        
         // Opciones
         Opciones.SetActive(false);
         opcionesCanvasGroup.alpha = 0;
@@ -39,8 +39,6 @@ public class MenuManager : MonoBehaviour
         partidaCanvasGroup.alpha = 0;
         partidaCanvasGroup.interactable = false;
         partidaCanvasGroup.blocksRaycasts = false;
-
-        RevisarPartidaGuardada();
     }
 
     public void Jugar()
@@ -50,17 +48,7 @@ public class MenuManager : MonoBehaviour
 
     public void NuevaPartida()
     {
-        PlayerPrefs.DeleteKey("partidaGuardada");
-
         StartCoroutine(CargarEscenaConFade());
-    }
-
-    public void CargarPartida()
-    {
-        if (PlayerPrefs.HasKey("partidaGuardada"))
-        {
-            StartCoroutine(CargarEscenaConFade());
-        }
     }
 
     public void Salir()
@@ -99,8 +87,6 @@ public class MenuManager : MonoBehaviour
         MenuPartida.SetActive(true);
         Botonera.SetActive(false);
 
-        RevisarPartidaGuardada();
-
         fadeActual = StartCoroutine(FadePanel(partidaCanvasGroup, 1));
     }
 
@@ -112,14 +98,6 @@ public class MenuManager : MonoBehaviour
         Botonera.SetActive(true);
 
         fadeActual = StartCoroutine(FadePanel(partidaCanvasGroup, 0, MenuPartida));
-    }
-
-    void RevisarPartidaGuardada()
-    {
-        bool tienePartida = PlayerPrefs.HasKey("partidaGuardada");
-
-        if (botonCargarPartida != null)
-            botonCargarPartida.interactable = tienePartida;
     }
 
     IEnumerator FadePanel(CanvasGroup grupo, float alphaFinal, GameObject panelCerrar = null)

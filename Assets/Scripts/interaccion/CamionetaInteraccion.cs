@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,7 +18,7 @@ public class CamionetaInteraccion : MonoBehaviour
 
         if (revisada)
         {
-            crafting.MostrarMensaje("Ya revis� la camioneta.");
+            crafting.MostrarMensaje("Ya revisé la camioneta.");
             return;
         }
 

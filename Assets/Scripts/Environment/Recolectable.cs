@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Recolectable : MonoBehaviour
 {
@@ -21,11 +21,16 @@ public class Recolectable : MonoBehaviour
             if (audio != null)
                 audio.ReproducirRecolectar();
 
+            // Para que la cantidad se vea enseguida en la hotbar/mochila
+            MochilaUI mochila = FindObjectOfType<MochilaUI>();
+            if (mochila != null)
+                mochila.ActualizarUI();
+
             Destroy(gameObject);
         }
         else
         {
-            crafting.MostrarMensaje("No puedo cargar m�s " + tipo.ToString());
+            crafting.MostrarMensaje("No puedo cargar más " + tipo.ToString());
         }
     }
 }

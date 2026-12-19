@@ -19,6 +19,19 @@ public class NotaUI : MonoBehaviour
     private bool notaAbierta = false;
     private bool puedeCerrar = false;
 
+    // Cuantas notas hay abiertas (hay mas de una NotaUI en la escena)
+    private static int notasAbiertas = 0;
+    public static bool NotaAbiertaGlobal
+    {
+        get { return notasAbiertas > 0; }
+    }
+
+    void Awake()
+    {
+        // Las variables static sobreviven al cambio de escena: las reseteo
+        notasAbiertas = 0;
+    }
+
     void Start()
     {
         if (notaPanel != null)
@@ -33,6 +46,9 @@ public class NotaUI : MonoBehaviour
         if (notaAbierta && puedeCerrar &&
             (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape)))
         {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                MenuPausa.ConsumirEscape();
+
             StartCoroutine(CerrarNota());
         }
     }
@@ -45,6 +61,10 @@ public class NotaUI : MonoBehaviour
     IEnumerator AbrirNota()
     {
         notaPanel.SetActive(true);
+
+        if (!notaAbierta)
+            notasAbiertas++;
+
         notaAbierta = true;
         puedeCerrar = false;
 
@@ -72,6 +92,10 @@ public class NotaUI : MonoBehaviour
 
         canvasGroup.alpha = 0;
         notaPanel.SetActive(false);
+
+        if (notaAbierta)
+            notasAbiertas--;
+
         notaAbierta = false;
 
         if (mostrarPensamientoAlCerrar && pensamiento != null && pensamientoAlCerrar != "")

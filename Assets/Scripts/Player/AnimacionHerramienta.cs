@@ -29,8 +29,13 @@ public class AnimacionHerramienta : MonoBehaviour
 
     void Update()
     {
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
         // desactivo anim porque hace cosas raras con la mochi abierta
-        if (MochilaUI.MochilaAbiertaGlobal)
+        // (tambien con el libro o una nota abiertos: el click es para la UI, no para golpear)
+        if (PlayerInput.HayPanelAbierto())
             return;
 
         if (Input.GetMouseButtonDown(0) && !golpeando)

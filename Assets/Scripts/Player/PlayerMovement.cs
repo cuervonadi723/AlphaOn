@@ -16,8 +16,27 @@ public class PlayerMovement : MonoBehaviour
     Vector3 velocity;
     bool isGrounded;
 
+    PlayerStats stats;
+
+    void Start()
+    {
+        stats = GetComponent<PlayerStats>();
+    }
+
+    void OnDisable()
+    {
+        // Con la mochila o el libro abiertos este script se desactiva:
+        // que no quede marcado como "corriendo" y siga gastando stamina
+        if (stats != null)
+            stats.isRunning = false;
+    }
+
     void Update()
     {
+        // En pausa o en la pantalla final el jugador no responde
+        if (MenuPausa.InputBloqueado)
+            return;
+
         CheckGround();
         Move();
         Jump();
@@ -39,7 +58,16 @@ public class PlayerMovement : MonoBehaviour
         float x = Input.GetAxis("Horizontal");
         float z = Input.GetAxis("Vertical");
 
-        float speed = Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed;
+        bool seMueve = Mathf.Abs(x) > 0.1f || Mathf.Abs(z) > 0.1f;
+        bool quiereCorrer = Input.GetKey(KeyCode.LeftShift) && seMueve;
+
+        // Sin PlayerStats corre como antes; con PlayerStats depende de la stamina
+        bool corriendo = quiereCorrer && (stats == null || stats.PuedeCorrer());
+
+        if (stats != null)
+            stats.isRunning = corriendo;
+
+        float speed = corriendo ? runSpeed : walkSpeed;
 
         Vector3 move = transform.right * x + transform.forward * z;
 
