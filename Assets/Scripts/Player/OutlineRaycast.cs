@@ -10,7 +10,8 @@ public class OutlineRaycast : MonoBehaviour
     // LateUpdate: corre despues de que PlayerInput eligio el objetivo en este frame
     void LateUpdate()
     {
-        Outline nuevoOutline = PlayerInput.OutlineObjetivo;
+        // Con la UI oculta (tecla H, para grabar) tampoco se resalta nada
+        Outline nuevoOutline = OcultarUI.Oculta ? null : PlayerInput.OutlineObjetivo;
 
         if (nuevoOutline == outlineActual)
             return;
