@@ -46,6 +46,9 @@ public static class AjustesGuardados
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Inicializar()
     {
+        // Primero me desuscribo: con "Enter Play Mode Options" (sin recargar el dominio)
+        // este metodo corre en cada Play y se suscribia de nuevo (paneles de brillo duplicados)
+        SceneManager.sceneLoaded -= AlCargarEscena;
         SceneManager.sceneLoaded += AlCargarEscena;
 
         // Calidad grafica elegida en el menu (si nunca se eligio, queda la del proyecto)

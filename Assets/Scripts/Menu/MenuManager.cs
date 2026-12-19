@@ -95,8 +95,13 @@ public class MenuManager : MonoBehaviour
     }
 
 
+    // Menu "Nueva partida / Volver" viejo: el menu nuevo no lo usa (Jugar empieza directo).
+    // Si las referencias estan vacias, no hace nada.
     public void AbrirMenuPartida()
     {
+        if (MenuPartida == null || Botonera == null || partidaCanvasGroup == null)
+            return;
+
         if (fadeActual != null)
             StopCoroutine(fadeActual);
 
@@ -108,6 +113,9 @@ public class MenuManager : MonoBehaviour
 
     public void CerrarMenuPartida()
     {
+        if (MenuPartida == null || Botonera == null || partidaCanvasGroup == null)
+            return;
+
         if (fadeActual != null)
             StopCoroutine(fadeActual);
 

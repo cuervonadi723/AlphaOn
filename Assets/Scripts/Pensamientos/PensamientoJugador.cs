@@ -17,7 +17,7 @@ public class PensamientoJugador : MonoBehaviour
     public float demoraInicial = 2f;
 
 
-    [Header("Pensamiento inicial")]
+    [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip sonidoInicio;
 

@@ -306,7 +306,6 @@ public class PlayerInput : MonoBehaviour
 
     void Interactuar() //coloco los objetos interactuables, medio logico el comentario pero me sirve p futuro.
     {
-        Debug.Log("APRETE E");
         // Mismo rayo que Detectar: lo que tiene texto y outline es lo que se usa
         if (RaycastObjetivo(out hit))
         {

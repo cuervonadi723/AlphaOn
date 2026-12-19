@@ -93,6 +93,10 @@ public class MochilaUI : MonoBehaviour
 
     void Start()
     {
+        // Las variables static sobreviven al cambio de escena: si moriste con la
+        // mochila abierta, la partida nueva arrancaba con el jugador trabado
+        MochilaAbiertaGlobal = false;
+
         if (mochilaPanel != null)
             fadeMochila = mochilaPanel.GetComponent<UIFade>();
 
@@ -112,7 +116,9 @@ public class MochilaUI : MonoBehaviour
         if (MenuPausa.InputBloqueado)
             return;
 
-        if (mochilaDesbloqueada && Input.GetKeyDown(KeyCode.Tab))
+        bool otroPanelAbierto = LibroCrafteoUI.LibroAbiertoGlobal || NotaUI.NotaAbiertaGlobal;
+
+        if (mochilaDesbloqueada && Input.GetKeyDown(KeyCode.Tab) && (mochilaAbierta || !otroPanelAbierto))
         {
             mochilaAbierta = !mochilaAbierta;
             if (mochilaAbierta)

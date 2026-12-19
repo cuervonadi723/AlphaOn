@@ -25,6 +25,9 @@ public class AntenaInteraccion : MonoBehaviour
 
         if (jugadorCerca && Input.GetKeyDown(KeyCode.E) && PlayerInput.PuedeInteractuarPorTrigger() && !reparada)
         {
+            if (!ProgresoAntena.Disponible(nameof(AntenaInteraccion)))
+                return;
+
             if (ProgresoAntena.instance.generadorEncendido)
             {
                 RepararAntena();

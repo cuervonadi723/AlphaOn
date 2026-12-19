@@ -18,6 +18,13 @@ public class UIFade : MonoBehaviour
     {
         gameObject.SetActive(true);
 
+        // Si un padre esta desactivado no puede correr la animacion: se muestra directo
+        if (!gameObject.activeInHierarchy)
+        {
+            canvasGroup.alpha = 1f;
+            return;
+        }
+
         if (fadeActual != null)
             StopCoroutine(fadeActual);
 
@@ -26,6 +33,15 @@ public class UIFade : MonoBehaviour
 
     public void Ocultar()
     {
+        // Ya oculto (o con un padre desactivado): se oculta directo, sin corrutina
+        // (antes tiraba "Coroutine couldn't be started because the game object is inactive")
+        if (!gameObject.activeInHierarchy)
+        {
+            canvasGroup.alpha = 0f;
+            gameObject.SetActive(false);
+            return;
+        }
+
         if (fadeActual != null)
             StopCoroutine(fadeActual);
 

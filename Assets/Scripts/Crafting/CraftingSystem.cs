@@ -141,7 +141,7 @@ public class CraftingSystem : MonoBehaviour
                 mochila.ActualizarUI();
 
             TerminarCrafteo();
-            MostrarMensaje("Venda creada!");
+            MostrarMensaje("¡Venda creada!");
             yield break;
         }
 
@@ -153,7 +153,7 @@ public class CraftingSystem : MonoBehaviour
                 fogataEnCasa.SetActive(true);
 
             TerminarCrafteo();
-            MostrarMensaje("Fogata preparada!");
+            MostrarMensaje("¡Fogata preparada!");
             yield break;
         }
 
@@ -165,7 +165,7 @@ public class CraftingSystem : MonoBehaviour
                 camaEnCasa.SetActive(true);
 
             TerminarCrafteo();
-            MostrarMensaje("Cama improvisada preparada!");
+            MostrarMensaje("¡Cama improvisada preparada!");
             yield break;
         }
 
@@ -173,7 +173,8 @@ public class CraftingSystem : MonoBehaviour
 
         TerminarCrafteo();
 
-        MostrarMensaje(receta.nombre + " creada!");
+        // "¡Pico creado!" / "¡Hacha creada!" / "¡Lanza creada!"
+        MostrarMensaje("¡" + receta.nombre + (crafteo == Crafteos.Pico ? " creado!" : " creada!"));
     }
 
     public Receta BuscarReceta(Crafteos crafteo)

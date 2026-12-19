@@ -138,48 +138,4 @@ public class DormirInteraccion : MonoBehaviour
         durmiendo = false;
     }
 
-#if UNITY_EDITOR
-    // SOLO EDITOR (atajo U, ver AtajoFinalEditor): salta directo al final.
-    // La corrutina corre en "ejecutor" (el objeto del atajo, siempre activo),
-    // porque la cama puede estar desactivada y en un objeto inactivo no corren corrutinas.
-    public void SaltarAlFinal(MonoBehaviour ejecutor)
-    {
-        if (durmiendo || MenuPausa.JuegoTerminado)
-            return;
-
-        if (MenuPausa.JuegoPausado)
-        {
-            Debug.Log("[U] Cerrá la pausa antes de saltar al final.");
-            return;
-        }
-
-        ejecutor.StartCoroutine(FinalRapido());
-    }
-
-    IEnumerator FinalRapido()
-    {
-        durmiendo = true;
-
-        if (fadeNegro != null)
-        {
-            while (fadeNegro.alpha < 1f)
-            {
-                fadeNegro.alpha += Time.deltaTime * 2f;
-                yield return null;
-            }
-            fadeNegro.alpha = 1f;
-        }
-
-        if (audioSource != null && sonidoHelicoptero != null)
-        {
-            audioSource.clip = sonidoHelicoptero;
-            audioSource.loop = true;
-            audioSource.Play();
-        }
-
-        yield return new WaitForSeconds(1f);
-
-        TerminarJuego();
-    }
-#endif
 }

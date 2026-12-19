@@ -86,8 +86,8 @@ public class LibroCrafteoUI : MonoBehaviour
         {
             if (libroAbierto)
                 CerrarLibro();
-            else
-                AbrirLibro();
+            else if (!MochilaUI.MochilaAbiertaGlobal && !NotaUI.NotaAbiertaGlobal)
+                AbrirLibro();   // con otro panel abierto no se abre (se pisaban los controles)
         }
     }
 

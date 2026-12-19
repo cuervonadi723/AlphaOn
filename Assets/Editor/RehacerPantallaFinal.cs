@@ -146,7 +146,6 @@ public static class RehacerPantallaFinal
             (viejo != null ? "\nEl panel viejo (" + NOMBRE_VIEJO + ") quedó desactivado." : "") +
             (dormir.audioSource == null ? "\nAviso: DormirInteraccion no tiene audioSource (el helicóptero no se va a apagar con fundido)." : "") +
             "\n" + resultadoFuente +
-            "\n\nPara probarla: dale Play y apretá U (solo funciona en el editor)." +
             "\n\n" + resultadoGuardado,
             "OK");
     }
