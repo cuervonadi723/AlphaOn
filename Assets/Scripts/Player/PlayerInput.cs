@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using TMPro;
 
 public class PlayerInput : MonoBehaviour
@@ -11,6 +12,33 @@ public class PlayerInput : MonoBehaviour
     public GameObject lataVaciaPrefab;
     public GameObject botellaVaciaPrefab;
     public Transform puntoSoltar;
+
+    [Header("Golpes con herramienta")]
+    [Tooltip("Segundos minimos entre golpes (acompana la animacion de 0.33 s + recuperacion)")]
+    public float tiempoEntreGolpes = 0.55f;
+    [Tooltip("Stamina que gasta cada golpe con el hacha o el pico")]
+    public float costoStaminaGolpe = 8f;
+    [Tooltip("Sin stamina suficiente se golpea igual, pero a esta velocidad (0.5 = la mitad de rapido)")]
+    [Range(0.2f, 1f)]
+    public float velocidadCansado = 0.5f;
+
+    private float proximoGolpe = 0f;
+    private Coroutine rutinaGolpe;
+    private PlayerStats stats;
+
+    PlayerStats Stats
+    {
+        get
+        {
+            if (stats == null)
+            {
+                stats = GetComponent<PlayerStats>();
+                if (stats == null)
+                    stats = FindObjectOfType<PlayerStats>();
+            }
+            return stats;
+        }
+    }
 
     [Header("Audios")]
     public AudioSource audioSource;
@@ -79,8 +107,8 @@ public class PlayerInput : MonoBehaviour
             }
         }
 
-        // Con una nota abierta el click no usa la herramienta
-        if (Input.GetMouseButtonDown(0) && !NotaUI.NotaAbiertaGlobal)
+        // Con una nota o el libro abiertos el click es para la UI, no para golpear
+        if (Input.GetMouseButtonDown(0) && !HayPanelAbierto())
             UsarHerramienta();
     }
 
@@ -378,56 +406,114 @@ public class PlayerInput : MonoBehaviour
             return;
         }
 
+        bool conHacha = hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Hacha);
+        bool conPico = hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Pico);
+        bool conLanza = hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Lanza);
 
-
-        // Mismo rayo que Detectar: lo que tiene texto y outline es lo que se usa
-        if (RaycastObjetivo(out hit))
+        // Sin herramienta en la mano: no hay golpe, solo el aviso de que hace falta
+        if (!conHacha && !conPico && !conLanza)
         {
-            
+            if (RaycastObjetivo(out RaycastHit objetivo))
+                AvisarHerramientaQueFalta(objetivo.collider);
 
-            RockNode roca = hit.collider.GetComponentInParent<RockNode>();
-            if (roca != null)
-            {
-                if (hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Pico))
-                    roca.Golpear(crafting, hit);
-                else
-                    crafting.MostrarMensaje("Necesito tener el pico en la mano");
-
-                return;
-            }
-
-            Tree arbol = hit.collider.GetComponentInParent<Tree>();
-            if (arbol != null)
-            {
-                if (hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Hacha))
-                    arbol.Golpear(crafting, hit);
-                else
-                    crafting.MostrarMensaje("Necesito tener el hacha en la mano");
-
-                return;
-            }
-
-            Animal animal = hit.collider.GetComponentInParent<Animal>();
-            if (animal != null)
-            {
-                if (crafting.EstaCrafteado(CraftingSystem.Crafteos.Lanza))
-                    animal.RecibirGolpe(GetComponent<PlayerInventory>());
-
-                return;
-            }
-
-            UnlockObstacle obstaculo = hit.collider.GetComponentInParent<UnlockObstacle>();
-
-            if (obstaculo != null)
-            {
-                if (hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Hacha))
-                    obstaculo.IntentarDesbloquear(crafting, hit);
-                else
-                    crafting.MostrarMensaje("Necesito tener el hacha en la mano");
-
-                return;
-            }
+            return;
         }
+
+        // Todavia no termino el golpe anterior: el click se ignora (no se puede spamear)
+        if (Time.time < proximoGolpe)
+            return;
+
+        float velocidad = 1f;
+
+        // El hacha y el pico cansan. Sin stamina suficiente se golpea igual, pero mas lento.
+        if ((conHacha || conPico) && Stats != null)
+        {
+            if (!Stats.TieneStamina(costoStaminaGolpe))
+                velocidad = velocidadCansado;
+
+            Stats.GastarStamina(costoStaminaGolpe);
+        }
+
+        proximoGolpe = Time.time + tiempoEntreGolpes / velocidad;
+
+        // La animacion arranca ya; el golpe se aplica cuando la herramienta pega
+        float segundosHastaImpacto = HerramientaEnMano.Golpear(velocidad);
+
+        if (rutinaGolpe != null)
+            StopCoroutine(rutinaGolpe);
+
+        rutinaGolpe = StartCoroutine(AplicarGolpe(segundosHastaImpacto));
+    }
+
+    IEnumerator AplicarGolpe(float espera)
+    {
+        if (espera > 0f)
+            yield return new WaitForSeconds(espera);
+
+        rutinaGolpe = null;
+
+        // Si en el medio se abrio la mochila, el libro o una nota, el golpe no cuenta
+        if (HayPanelAbierto() || MochilaUI.MochilaAbiertaGlobal)
+            yield break;
+
+        // El rayo se tira en el momento del impacto: pega a lo que se mira cuando la herramienta baja
+        if (!RaycastObjetivo(out RaycastHit objetivo))
+            yield break;
+
+        bool conHacha = hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Hacha);
+        bool conPico = hotbar != null && hotbar.SlotTieneItem(MochilaUI.ItemID.Pico);
+
+        RockNode roca = objetivo.collider.GetComponentInParent<RockNode>();
+        if (roca != null)
+        {
+            if (conPico)
+                roca.Golpear(crafting, objetivo);
+            else
+                crafting.MostrarMensaje("Necesito tener el pico en la mano");
+
+            yield break;
+        }
+
+        Tree arbol = objetivo.collider.GetComponentInParent<Tree>();
+        if (arbol != null)
+        {
+            if (conHacha)
+                arbol.Golpear(crafting, objetivo);
+            else
+                crafting.MostrarMensaje("Necesito tener el hacha en la mano");
+
+            yield break;
+        }
+
+        Animal animal = objetivo.collider.GetComponentInParent<Animal>();
+        if (animal != null)
+        {
+            if (crafting.EstaCrafteado(CraftingSystem.Crafteos.Lanza))
+                animal.RecibirGolpe(GetComponent<PlayerInventory>());
+
+            yield break;
+        }
+
+        UnlockObstacle obstaculo = objetivo.collider.GetComponentInParent<UnlockObstacle>();
+        if (obstaculo != null)
+        {
+            if (conHacha)
+                obstaculo.IntentarDesbloquear(crafting, objetivo);
+            else
+                crafting.MostrarMensaje("Necesito tener el hacha en la mano");
+        }
+    }
+
+    void AvisarHerramientaQueFalta(Collider col)
+    {
+        if (crafting == null)
+            return;
+
+        if (col.GetComponentInParent<RockNode>() != null)
+            crafting.MostrarMensaje("Necesito tener el pico en la mano");
+        else if (col.GetComponentInParent<Tree>() != null ||
+                 col.GetComponentInParent<UnlockObstacle>() != null)
+            crafting.MostrarMensaje("Necesito tener el hacha en la mano");
     }
     void UsarVenda()
     {

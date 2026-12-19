@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class AnimacionHerramienta : MonoBehaviour
+public class AnimacionHerramienta : MonoBehaviour, IAnimacionGolpe
 {
     [Header("Posiciones")]
     public Vector3 posicionNormal;
@@ -27,24 +27,38 @@ public class AnimacionHerramienta : MonoBehaviour
         rotacionNormal = transform.localEulerAngles;
     }
 
-    void Update()
+    // Ya no lee el mouse: PlayerInput dispara el golpe respetando el tiempo entre golpes
+    // (el bloqueo por pausa, mochila, libro o nota tambien lo hace PlayerInput)
+    void OnEnable()
     {
-        // En pausa o en la pantalla final el jugador no responde
-        if (MenuPausa.InputBloqueado)
-            return;
-
-        // desactivo anim porque hace cosas raras con la mochi abierta
-        // (tambien con el libro o una nota abiertos: el click es para la UI, no para golpear)
-        if (PlayerInput.HayPanelAbierto())
-            return;
-
-        if (Input.GetMouseButtonDown(0) && !golpeando)
-        {
-            StartCoroutine(Golpe());
-        }
+        HerramientaEnMano.Registrar(this);
     }
 
-    IEnumerator Golpe()
+    void OnDisable()
+    {
+        HerramientaEnMano.Quitar(this);
+
+        // Si se guarda a mitad del golpe, la corrutina se corta: la dejo en su lugar
+        // (antes quedaba golpeando = true y no volvia a animar)
+        if (golpeando)
+            ResetearHerramienta();
+    }
+
+    public float Golpear(float velocidad)
+    {
+        velocidad = Mathf.Max(0.1f, velocidad);
+
+        StopAllCoroutines();
+        if (golpeando)
+            ResetearHerramienta();
+
+        StartCoroutine(Golpe(velocidad));
+
+        // El impacto es cuando termina la ida
+        return 1f / (velocidadIda * velocidad);
+    }
+
+    IEnumerator Golpe(float velocidad)
     {
         golpeando = true;
 
@@ -65,7 +79,7 @@ public class AnimacionHerramienta : MonoBehaviour
                 yield break;
             }
 
-            tiempo += Time.deltaTime * velocidadIda;
+            tiempo += Time.deltaTime * velocidadIda * velocidad;
 
             transform.localPosition = Vector3.Lerp(
                 posicionNormal,
@@ -92,7 +106,7 @@ public class AnimacionHerramienta : MonoBehaviour
                 yield break;
             }
 
-            tiempo += Time.deltaTime * velocidadVuelta;
+            tiempo += Time.deltaTime * velocidadVuelta * velocidad;
 
             transform.localPosition = Vector3.Lerp(
                 posicionGolpe,

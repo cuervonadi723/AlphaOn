@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
@@ -18,6 +18,10 @@ public class PlayerStats : MonoBehaviour
     [HideInInspector] public bool isRunning;
 
     private bool agotado = false;
+
+    [Tooltip("Despues de gastar stamina con una herramienta, cuanto tarda en empezar a regenerarse")]
+    public float retrasoRegeneracion = 0.8f;
+    private float sinRegenerarHasta = 0f;
 
     [Header("Stats")]
     public Stat food;
@@ -85,6 +89,25 @@ public class PlayerStats : MonoBehaviour
     }
 
     // PlayerMovement pregunta esto antes de usar la velocidad de correr
+    public bool TieneStamina(float cantidad)
+    {
+        return stamina >= cantidad;
+    }
+
+    // Gasto puntual (por ejemplo, un golpe con el hacha o el pico).
+    // Frena la regeneracion un instante para que golpear seguido se note.
+    public void GastarStamina(float cantidad)
+    {
+        stamina = Mathf.Max(0f, stamina - cantidad);
+        sinRegenerarHasta = Time.time + retrasoRegeneracion;
+
+        if (stamina <= 0f)
+            agotado = true;
+
+        if (barraStamina != null)
+            barraStamina.fillAmount = stamina / maxStamina;
+    }
+
     public bool PuedeCorrer()
     {
         return !agotado && stamina > 0f;
@@ -104,7 +127,7 @@ public class PlayerStats : MonoBehaviour
                 agotado = true;
             }
         }
-        else
+        else if (Time.time >= sinRegenerarHasta)
         {
             stamina += staminaRegen * Time.deltaTime;
         }
