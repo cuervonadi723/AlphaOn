@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -167,65 +167,9 @@ public static class RehacerHUDStats
             "OK");
     }
 
-    // Guarda la escena y comprueba en disco que realmente se escribio.
-    // Deja el resultado en la Console (y en Editor.log) para poder revisarlo despues.
     static string GuardarEscena(UnityEngine.SceneManagement.Scene escena)
     {
-        string ruta = escena.path;
-
-        if (string.IsNullOrEmpty(ruta))
-        {
-            string error = "NO se guardó: la escena no tiene archivo (es una escena sin título). Usá File > Save As.";
-            Debug.LogError("[RehacerHUDStats] " + error);
-            return error;
-        }
-
-        string rutaCompleta = System.IO.Path.GetFullPath(ruta);
-        System.DateTime antes = System.IO.File.Exists(rutaCompleta)
-            ? System.IO.File.GetLastWriteTime(rutaCompleta)
-            : System.DateTime.MinValue;
-
-        bool ok;
-        try
-        {
-            ok = EditorSceneManager.SaveScene(escena);
-        }
-        catch (System.Exception e)
-        {
-            string error = "NO se guardó " + ruta + ": " + e.Message;
-            Debug.LogError("[RehacerHUDStats] " + error);
-            return error;
-        }
-
-        System.DateTime despues = System.IO.File.Exists(rutaCompleta)
-            ? System.IO.File.GetLastWriteTime(rutaCompleta)
-            : System.DateTime.MinValue;
-
-        bool seEscribio = despues > antes;
-        bool tieneHUD = false;
-        if (seEscribio)
-        {
-            string contenido = System.IO.File.ReadAllText(rutaCompleta);
-            tieneHUD = contenido.Contains("m_Name: " + NOMBRE_HUD + "\n") ||
-                       contenido.Contains("m_Name: " + NOMBRE_HUD + "\r\n");
-        }
-
-        if (ok && seEscribio && tieneHUD)
-        {
-            string mensaje = "Escena guardada en:\n" + rutaCompleta + "\n(" + despues.ToString("dd/MM/yyyy HH:mm:ss") + ")";
-            Debug.Log("[RehacerHUDStats] GUARDADO OK: " + rutaCompleta + " " + despues.ToString("dd/MM/yyyy HH:mm:ss"));
-            return mensaje;
-        }
-
-        string problema =
-            "NO se pudo confirmar el guardado de " + rutaCompleta +
-            "\nSaveScene devolvió: " + ok +
-            "\nArchivo modificado: " + (seEscribio ? "sí (" + despues.ToString("HH:mm:ss") + ")" : "no (sigue con fecha " + antes.ToString("dd/MM/yyyy HH:mm:ss") + ")") +
-            "\nContiene " + NOMBRE_HUD + ": " + (tieneHUD ? "sí" : "no") +
-            "\nRevisá la Console por errores.";
-
-        Debug.LogError("[RehacerHUDStats] " + problema.Replace("\n", " | "));
-        return problema;
+        return EstiloEntreArboles.GuardarEscena(escena, NOMBRE_HUD, "RehacerHUDStats");
     }
 
     // Una fila: [icono] [barra]. Sin icono (stamina) deja el hueco para que la barra quede alineada.

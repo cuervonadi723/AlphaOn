@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
@@ -75,8 +75,37 @@ public static class AjustesGuardados
         CrearPanelBrillo(OscuridadSegunBrillo(Brillo));
     }
 
+    // ---------- Cambios en vivo (opciones del menu de pausa) ----------
+
+    static Image panelBrillo;
+
+    public static void GuardarVolumenEfectos(float valor)
+    {
+        valor = Mathf.Clamp01(valor);
+        PlayerPrefs.SetFloat(KEY_EFECTOS, valor);
+        PlayerPrefs.Save();
+
+        // En el juego el volumen de efectos controla todo el sonido
+        AudioListener.volume = valor;
+    }
+
+    public static void GuardarBrillo(float valor)
+    {
+        valor = Mathf.Clamp01(valor);
+        PlayerPrefs.SetFloat(KEY_BRILLO, valor);
+        PlayerPrefs.Save();
+
+        float alpha = OscuridadSegunBrillo(valor);
+
+        if (panelBrillo == null)
+            CrearPanelBrillo(alpha);
+        else
+            panelBrillo.color = new Color(0f, 0f, 0f, alpha);
+    }
+
     static void CrearPanelBrillo(float alpha)
     {
+        // Con brillo al maximo no hace falta crearlo (se crea si despues se baja en la pausa)
         if (alpha <= 0f)
             return;
 
@@ -92,6 +121,7 @@ public static class AjustesGuardados
         Image imagen = panel.AddComponent<Image>();
         imagen.color = new Color(0f, 0f, 0f, alpha);
         imagen.raycastTarget = false; // que no bloquee clicks en los botones
+        panelBrillo = imagen;
 
         RectTransform rect = imagen.rectTransform;
         rect.anchorMin = Vector2.zero;
