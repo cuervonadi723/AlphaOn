@@ -21,6 +21,7 @@ public class MenuManager : MonoBehaviour
     public string escenaNuevaPartida = "SampleScene";
 
     private Coroutine fadeActual;
+    private bool cargando;
 
     void Start()
     {
@@ -29,25 +30,38 @@ public class MenuManager : MonoBehaviour
         Cursor.visible = true;
         
         // Opciones
-        Opciones.SetActive(false);
-        opcionesCanvasGroup.alpha = 0;
-        opcionesCanvasGroup.interactable = false;
-        opcionesCanvasGroup.blocksRaycasts = false;
+        if (Opciones != null)
+            Opciones.SetActive(false);
+        OcultarGrupo(opcionesCanvasGroup);
 
-        // Menu partida
-        MenuPartida.SetActive(false);
-        partidaCanvasGroup.alpha = 0;
-        partidaCanvasGroup.interactable = false;
-        partidaCanvasGroup.blocksRaycasts = false;
+        // Menu partida (ya no se usa: sin "Cargar partida", Jugar empieza directo)
+        if (MenuPartida != null)
+            MenuPartida.SetActive(false);
+        OcultarGrupo(partidaCanvasGroup);
+    }
+
+    static void OcultarGrupo(CanvasGroup grupo)
+    {
+        if (grupo == null)
+            return;
+
+        grupo.alpha = 0;
+        grupo.interactable = false;
+        grupo.blocksRaycasts = false;
     }
 
     public void Jugar()
     {
-        AbrirMenuPartida();
+        NuevaPartida();
     }
 
     public void NuevaPartida()
     {
+        // Evita cargar dos veces si se hace doble click
+        if (cargando)
+            return;
+
+        cargando = true;
         StartCoroutine(CargarEscenaConFade());
     }
 
@@ -63,7 +77,8 @@ public class MenuManager : MonoBehaviour
             StopCoroutine(fadeActual);
 
         Opciones.SetActive(true);
-        Botonera.SetActive(false);
+        if (Botonera != null)
+            Botonera.SetActive(false);
 
         fadeActual = StartCoroutine(FadePanel(opcionesCanvasGroup, 1));
     }
@@ -73,7 +88,8 @@ public class MenuManager : MonoBehaviour
         if (fadeActual != null)
             StopCoroutine(fadeActual);
 
-        Botonera.SetActive(true);
+        if (Botonera != null)
+            Botonera.SetActive(true);
 
         fadeActual = StartCoroutine(FadePanel(opcionesCanvasGroup, 0, Opciones));
     }

@@ -12,6 +12,7 @@ public static class AjustesGuardados
     public const string KEY_MUSICA = "opciones_volumenMusica";
     public const string KEY_EFECTOS = "opciones_volumenEfectos";
     public const string KEY_BRILLO = "opciones_brillo";
+    public const string KEY_CALIDAD = "opciones_calidad";
 
     // Por defecto todo al maximo = el juego se escucha y se ve como fue ajustado
     public const float DEFAULT_MUSICA = 1f;
@@ -46,10 +47,36 @@ public static class AjustesGuardados
     static void Inicializar()
     {
         SceneManager.sceneLoaded += AlCargarEscena;
+
+        // Calidad grafica elegida en el menu (si nunca se eligio, queda la del proyecto)
+        if (PlayerPrefs.HasKey(KEY_CALIDAD))
+            AplicarCalidad(PlayerPrefs.GetInt(KEY_CALIDAD));
+    }
+
+    public static void GuardarCalidad(int nivel)
+    {
+        nivel = AplicarCalidad(nivel);
+        PlayerPrefs.SetInt(KEY_CALIDAD, nivel);
+        PlayerPrefs.Save();
+    }
+
+    static int AplicarCalidad(int nivel)
+    {
+        nivel = Mathf.Clamp(nivel, 0, QualitySettings.names.Length - 1);
+
+        if (QualitySettings.GetQualityLevel() != nivel)
+            QualitySettings.SetQualityLevel(nivel, true);
+
+        return nivel;
     }
 
     static void AlCargarEscena(Scene escena, LoadSceneMode modo)
     {
+        // El bosque de fondo del menu se carga encima del menu (aditivo):
+        // no le corresponde ni brillo ni volumen de juego
+        if (modo == LoadSceneMode.Additive)
+            return;
+
         // AudioListener.pause tambien es global: si se cambio de escena con el juego
         // en pausa (por ejemplo, "Salir al menu"), el audio de la escena nueva no
         // tiene que arrancar pausado

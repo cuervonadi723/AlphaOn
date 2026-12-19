@@ -11,6 +11,13 @@ public class ForzarLightingEscena : MonoBehaviour
 
     void Start()
     {
+        Aplicar();
+    }
+
+    // Publico: el fondo del menu (FondoMenu) lo vuelve a aplicar cuando
+    // su escena pasa a ser la activa
+    public void Aplicar()
+    {
         if (skyboxJuego != null)
             RenderSettings.skybox = skyboxJuego;
 

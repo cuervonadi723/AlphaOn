@@ -411,6 +411,52 @@ public static class EstiloEntreArboles
         return slider;
     }
 
+    // Tarjeta oscura con borde dorado fino que se ajusta a su contenido.
+    // La imagen de la raiz es el borde; el fondo oscuro va adentro, 1.5 px mas chico.
+    public static RectTransform CrearTarjeta(string nombre, Transform padre, int padH, int padV, float separacion,
+        TextAnchor alineacion = TextAnchor.UpperCenter)
+    {
+        Image borde = CrearImagen(nombre, padre, SpriteRedondeado(), ORO_BORDE);
+        RectTransform tarjeta = borde.rectTransform;
+
+        Vertical(tarjeta, padH, padV, separacion, alineacion);
+        ContentSizeFitter ajuste = tarjeta.gameObject.AddComponent<ContentSizeFitter>();
+        ajuste.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        ajuste.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        Image fondo = CrearImagen("Fondo", tarjeta, SpriteRedondeado(), FONDO_TARJETA);
+        Estirar(fondo.rectTransform, 1.5f);
+        fondo.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+
+        return tarjeta;
+    }
+
+    // Fila de opcion:  NOMBRE ............ 80%
+    //                  ━━━━━━━━━━━━━━━●───
+    // Con ValorSlider: el porcentaje se actualiza solo.
+    public static Slider CrearFilaSlider(Transform padre, string nombre, string etiqueta, float ancho)
+    {
+        RectTransform fila = CrearUI("Fila_" + nombre, padre);
+        Vertical(fila, 0, 0, 8, TextAnchor.UpperLeft);
+
+        RectTransform textos = CrearUI("Textos", fila);
+        Horizontal(textos, 0f, TextAnchor.MiddleLeft);
+
+        TextMeshProUGUI nombreTexto = CrearTexto("Nombre", textos, etiqueta, 20f, TEXTO, TextAlignmentOptions.Left, 6f);
+        Tamanio(nombreTexto, ancho - 70f, 28f);
+
+        TextMeshProUGUI valor = CrearTexto("Valor", textos, "100%", 18f, ORO, TextAlignmentOptions.Right, 2f);
+        Tamanio(valor, 70f, 28f);
+
+        Slider slider = CrearSlider("Slider", fila, ancho);
+
+        ValorSlider mostrar = fila.gameObject.AddComponent<ValorSlider>();
+        mostrar.slider = slider;
+        mostrar.texto = valor;
+
+        return slider;
+    }
+
     // Linea dorada fina (separadores del titulo)
     public static Image CrearLinea(string nombre, Transform padre, float ancho, float alto = 1.5f)
     {

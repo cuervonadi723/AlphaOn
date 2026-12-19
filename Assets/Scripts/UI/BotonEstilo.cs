@@ -32,6 +32,9 @@ public class BotonEstilo : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     private float estado;      // 0 = normal, 1 = hover
     private float objetivo;
+    private bool hover;
+    private bool seleccionado;
+    private bool fijo;         // queda resaltado aunque no tenga el mouse (opcion elegida)
     private Vector2 posicionTexto;
     private bool posicionGuardada;
     private Button boton;
@@ -54,9 +57,23 @@ public class BotonEstilo : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     void OnEnable()
     {
         // Cada vez que se abre el menu, los botones arrancan en estado normal
-        estado = 0f;
-        objetivo = 0f;
+        hover = false;
+        seleccionado = false;
+        objetivo = fijo ? 1f : 0f;
+        estado = objetivo;
         Aplicar();
+    }
+
+    // Deja el boton resaltado (por ejemplo, la calidad grafica elegida)
+    public void SetFijo(bool valor)
+    {
+        fijo = valor;
+        Recalcular();
+    }
+
+    void Recalcular()
+    {
+        objetivo = (fijo || hover || seleccionado) ? 1f : 0f;
     }
 
     void Update()
@@ -116,13 +133,15 @@ public class BotonEstilo : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (!Interactuable())
             return;
 
-        objetivo = 1f;
+        hover = true;
+        Recalcular();
         Sonar(volumenHover, 1f);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        objetivo = 0f;
+        hover = false;
+        Recalcular();
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -135,12 +154,13 @@ public class BotonEstilo : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     public void OnSelect(BaseEventData eventData)
     {
-        if (Interactuable())
-            objetivo = 1f;
+        seleccionado = Interactuable();
+        Recalcular();
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
-        objetivo = 0f;
+        seleccionado = false;
+        Recalcular();
     }
 }
