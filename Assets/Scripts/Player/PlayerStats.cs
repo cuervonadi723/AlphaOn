@@ -11,10 +11,8 @@ public class PlayerStats : MonoBehaviour
     public float staminaRegen = 15f;
     [Tooltip("Si la stamina llega a 0, no se puede volver a correr hasta recuperar este valor")]
     public float staminaParaVolverACorrer = 25f;
-    [Tooltip("Imagen tipo Filled para mostrar la stamina. Si queda vacia y 'Crear Barra Automatica' esta tildado, se crea sola copiando la barra de vida.")]
+    [Tooltip("Imagen tipo Filled de la barra de stamina (la arma el menu Entre Árboles > Rehacer HUD de stats)")]
     public Image barraStamina;
-    public bool crearBarraStaminaAutomatica = true;
-    public Color colorStamina = new Color(0.95f, 0.85f, 0.2f, 1f);
 
     // Lo setea PlayerMovement cada frame: true solo si el jugador realmente esta corriendo
     [HideInInspector] public bool isRunning;
@@ -36,52 +34,6 @@ public class PlayerStats : MonoBehaviour
 
     private bool muerto = false;
     public string escenaMenu = "MainMenu";
-
-    void Start()
-    {
-        if (barraStamina == null && crearBarraStaminaAutomatica)
-            CrearBarraStamina();
-    }
-
-    // Copia el grupo de la barra de vida (fondo + relleno + icono) y lo pone justo debajo,
-    // asi la barra de stamina queda con el mismo estilo que las otras.
-    void CrearBarraStamina()
-    {
-        if (barraVida == null)
-            return;
-
-        RectTransform grupoVida = barraVida.transform.parent as RectTransform;
-        if (grupoVida == null)
-            return;
-
-        GameObject grupo = Instantiate(grupoVida.gameObject, grupoVida.parent);
-        grupo.name = "StaminaGroup (auto)";
-
-        // Las barras estan apiladas una debajo de la otra, separadas por su propio alto
-        RectTransform rect = (RectTransform)grupo.transform;
-        rect.anchoredPosition = grupoVida.anchoredPosition - new Vector2(0f, grupoVida.rect.height);
-
-        Transform relleno = grupo.transform.Find(barraVida.name);
-        if (relleno == null)
-        {
-            Destroy(grupo);
-            return;
-        }
-
-        barraStamina = relleno.GetComponent<Image>();
-        barraStamina.color = colorStamina;
-        barraStamina.fillAmount = stamina / maxStamina;
-
-        // El icono (corazon) no corresponde a la stamina: lo escondo.
-        // El fondo y el relleno usan el mismo sprite que la barra de vida; el icono no.
-        foreach (Transform hijo in grupo.transform)
-        {
-            Image img = hijo.GetComponent<Image>();
-
-            if (img != null && img.sprite != barraVida.sprite)
-                hijo.gameObject.SetActive(false);
-        }
-    }
 
     void Update()
     {
